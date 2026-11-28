@@ -10,7 +10,8 @@ import { useStore } from '../../store/useStore';
 import type { DayIndex, TimetableBlock } from '../../types';
 import { Button } from '../ui/Button';
 import { FormDialog } from '../ui/FormDialog';
-import { Icon } from '../ui/Icon';
+import { Select } from '../ui/Select';
+import { BlockOverlapAlerts } from './BlockOverlapAlerts';
 
 interface BlockFormDialogProps {
   open: boolean;
@@ -118,41 +119,25 @@ export function BlockFormDialog({
     );
   };
 
+  const buildPayload = (day: DayIndex, sMin: number, eMin: number): Omit<TimetableBlock, 'id'> => ({
+    title: trimmedTitle,
+    subjectId: subjectId || undefined,
+    day,
+    startMin: sMin,
+    endMin: eMin,
+    kind,
+    location: location.trim() || undefined,
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isValidNormal || startMin === null || endMin === null) return;
     if (initial) {
-      onSaveSingle(initial.id, {
-        title: trimmedTitle,
-        subjectId: subjectId || undefined,
-        day: days[0],
-        startMin,
-        endMin,
-        kind,
-        location: location.trim() || undefined,
-      });
+      onSaveSingle(initial.id, buildPayload(days[0], startMin, endMin));
     } else if (days.length === 1) {
-      onSaveSingle(null, {
-        title: trimmedTitle,
-        subjectId: subjectId || undefined,
-        day: days[0],
-        startMin,
-        endMin,
-        kind,
-        location: location.trim() || undefined,
-      });
+      onSaveSingle(null, buildPayload(days[0], startMin, endMin));
     } else {
-      onSaveMultiple(
-        days.map((d) => ({
-          title: trimmedTitle,
-          subjectId: subjectId || undefined,
-          day: d,
-          startMin,
-          endMin,
-          kind,
-          location: location.trim() || undefined,
-        })),
-      );
+      onSaveMultiple(days.map((d) => buildPayload(d, startMin, endMin)));
     }
     onClose();
   };
@@ -162,24 +147,8 @@ export function BlockFormDialog({
     const items: Array<Omit<TimetableBlock, 'id'>> = [];
     for (const d of days) {
       const nextDay = ((d + 1) % 7) as DayIndex;
-      items.push({
-        title: trimmedTitle,
-        subjectId: subjectId || undefined,
-        day: d,
-        startMin,
-        endMin: 1440,
-        kind,
-        location: location.trim() || undefined,
-      });
-      items.push({
-        title: trimmedTitle,
-        subjectId: subjectId || undefined,
-        day: nextDay,
-        startMin: 0,
-        endMin,
-        kind,
-        location: location.trim() || undefined,
-      });
+      items.push(buildPayload(d, startMin, 1440));
+      items.push(buildPayload(nextDay, 0, endMin));
     }
     if (initial) onDelete?.(initial.id);
     onSaveMultiple(items);
@@ -234,44 +203,32 @@ export function BlockFormDialog({
       </div>
 
       <div className="sf-grid-2">
-        <div className="m3-field">
-          <label htmlFor="blk-kind" className="m3-field-label">
-            Kind
-          </label>
-          <select
-            id="blk-kind"
-            className="m3-select"
-            value={kind}
-            onChange={(e) => setKind(e.target.value as TimetableBlock['kind'])}
-          >
-            <option value="class">Class</option>
-            <option value="study">Study</option>
-            <option value="break">Break</option>
-            <option value="other">Other</option>
-          </select>
-        </div>
+        <Select
+          id="blk-kind"
+          label="Kind"
+          value={kind}
+          options={[
+            { value: 'class', label: 'Class' },
+            { value: 'study', label: 'Study' },
+            { value: 'break', label: 'Break' },
+            { value: 'other', label: 'Other' },
+          ]}
+          onChange={(val) => setKind(val as TimetableBlock['kind'])}
+        />
 
-        <div className="m3-field">
-          <label htmlFor="blk-sub" className="m3-field-label">
-            Subject (optional)
-          </label>
-          <select
-            id="blk-sub"
-            className="m3-select"
-            value={subjectId}
-            onChange={(e) => setSubjectId(e.target.value)}
-          >
-            <option value="">No subject</option>
-            {initial?.subjectId && !subjects.some((s) => s.id === initial.subjectId) && (
-              <option value={initial.subjectId}>Deleted subject</option>
-            )}
-            {subjects.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          id="blk-sub"
+          label="Subject (optional)"
+          value={subjectId}
+          options={[
+            { value: '', label: 'No subject' },
+            ...(initial?.subjectId && !subjects.some((s) => s.id === initial.subjectId)
+              ? [{ value: initial.subjectId, label: 'Deleted subject' }]
+              : []),
+            ...subjects.map((s) => ({ value: s.id, label: s.name })),
+          ]}
+          onChange={setSubjectId}
+        />
       </div>
 
       <div className="m3-field">
@@ -322,56 +279,15 @@ export function BlockFormDialog({
         </div>
       </div>
 
-      {tooShort && (
-        <span className="m3-field-error">
-          Block must be at least 5 minutes long (end time after start time).
-        </span>
-      )}
-
-      {crossesMidnight && (
-        <div
-          style={{
-            padding: '10px 12px',
-            borderRadius: 'var(--md-sys-shape-corner-medium)',
-            backgroundColor: 'var(--md-sys-color-tertiary-container)',
-            color: 'var(--md-sys-color-on-tertiary-container)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 8,
-          }}
-        >
-          <span className="t-body-small">
-            Blocks cannot cross midnight ({startStr}–{endStr}). Split into end-of-day and next morning?
-          </span>
-          {canSplitMidnight && (
-            <div>
-              <Button size="sm" variant="filled" onClick={handleSplitMidnight}>
-                Split across midnight
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {overlappingBlocks.length > 0 && (
-        <div
-          role="status"
-          style={{
-            padding: '10px 12px',
-            borderRadius: 'var(--md-sys-shape-corner-medium)',
-            backgroundColor: 'var(--md-sys-color-error-container)',
-            color: 'var(--md-sys-color-on-error-container)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-          }}
-        >
-          <Icon name="warning" size={18} />
-          <span className="t-body-small">
-            Overlaps with {overlappingBlocks.map((b) => `"${b.title}" (${DAY_NAMES_MON0[b.day]} ${minutesToHHMM(b.startMin)}–${minutesToHHMM(b.endMin)})`).join(', ')}. You can still save anyway.
-          </span>
-        </div>
-      )}
+      <BlockOverlapAlerts
+        tooShort={tooShort}
+        crossesMidnight={crossesMidnight}
+        canSplitMidnight={canSplitMidnight}
+        startStr={startStr}
+        endStr={endStr}
+        overlappingBlocks={overlappingBlocks}
+        onSplitMidnight={handleSplitMidnight}
+      />
 
       <div className="m3-field">
         <label htmlFor="blk-loc" className="m3-field-label">

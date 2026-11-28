@@ -5,6 +5,7 @@ import { useStore } from '../../store/useStore';
 import type { Exam } from '../../types';
 import { Button } from '../ui/Button';
 import { FormDialog } from '../ui/FormDialog';
+import { Select } from '../ui/Select';
 
 interface ExamFormDialogProps {
   open: boolean;
@@ -89,24 +90,16 @@ export function ExamFormDialog({
         />
       </div>
 
-      <div className="m3-field">
-        <label htmlFor="exm-sub" className="m3-field-label">
-          Subject (optional)
-        </label>
-        <select
-          id="exm-sub"
-          className="m3-select"
-          value={subjectId}
-          onChange={(e) => setSubjectId(e.target.value)}
-        >
-          <option value="">No subject</option>
-          {subjects.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Select
+        id="exm-sub"
+        label="Subject (optional)"
+        value={subjectId}
+        options={[
+          { value: '', label: 'No subject' },
+          ...subjects.map((s) => ({ value: s.id, label: s.name })),
+        ]}
+        onChange={setSubjectId}
+      />
 
       <div className="sf-grid-2">
         <div className="m3-field">

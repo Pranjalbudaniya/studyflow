@@ -2,11 +2,14 @@
 
 A Google Material Design 3 (Material You) student productivity web app for tracking focus sessions, managing tasks, planning a weekly timetable, and visualizing study progress — 100% client-side with optional BYOK AI assistance.
 
+- **Repository**: [github.com/Pranjalbudaniya/studyflow](https://github.com/Pranjalbudaniya/studyflow)
+- **GitHub Pages URL**: [pranjalbudaniya.github.io/studyflow](https://pranjalbudaniya.github.io/studyflow/)
+
 ## Features
 
 - **Material Design 3 Dynamic Color (`@material/material-color-utilities`)**:
-  - Live theme generation from any seed color (`#6750A4` default, 8 WCAG-AA-verified presets, plus custom hex picker).
-  - Light / Dark / System theme modes (`data-theme` on `<html>`), tonal surface elevation, and subject colors harmonized with the primary color via `Blend.harmonize`.
+  - Live theme generation from any seed color (`#30ABF2` Sky default, 8 WCAG-AA-verified presets, plus custom hex picker).
+  - Light / Dark / System theme modes (`data-theme` on `<html>`), tonal surface elevation, custom Material 3 dropdown menus, and subject colors harmonized with the primary color via `Blend.harmonize`.
   - Responsive adaptive shell: Navigation Rail (`>= 600px`) and 5-item Bottom Navigation Bar + overflow menu (`< 600px`), plus Top Bar with live active timer chip and theme toggle.
 - **Dashboard (`/`)**:
   - Time-of-day greeting, 4 stat cards (Today's study + progress ring, Current streak, Tasks done this week, Next exam countdown), 7-day stacked bar chart, Today's timetable with live active block highlight, inline-checkable Due Soon tasks, Weekly subject goal rings, and Extended FAB (`Start focus session`).
@@ -28,7 +31,7 @@ A Google Material Design 3 (Material You) student productivity web app for track
   - Theme mode, seed color, week start day, daily goal slider, Pomodoro durations, JSON Export/Import (`zod`-validated, 5 MB cap, Replace or Merge preview), Load Demo Data, Load Stress Data (5,000 sessions), and Reset All Data.
   - Try/catch storage wrapper with debounced writes, in-memory fallback banner when storage is blocked/full, and corrupt-data recovery banner with raw backup download.
 - **Optional AI / BYOK Layer**:
-  - Supports **Google Gemini**, **OpenAI**, **Anthropic**, **OpenRouter**, and **Custom (OpenAI-compatible)** via plain `fetch` (`AbortController`, 30s timeout, `zod` schema validation with 1 retry, friendly error messages).
+  - Supports **Google Gemini**, **OpenAI**, **Anthropic**, **OpenRouter**, and **Custom (OpenAI-compatible)** via plain `fetch` (`AbortController`, 30s timeout, `zod` validation with 1 retry, friendly error messages).
   - API key stored exclusively in `studyflow-ai` `localStorage`, masked (`••••abcd`) after saving, excluded from JSON exports, and never logged or placed in URLs.
   - Powers: **Break down task**, **Plan my week with AI**, **Generate topics**, and **AI Progress Coach** (aggregated stats only, daily cache).
 
@@ -44,6 +47,8 @@ A Google Material Design 3 (Material You) student productivity web app for track
 ## Running Locally
 
 ```bash
+git clone https://github.com/Pranjalbudaniya/studyflow.git
+cd studyflow
 npm install
 npm run dev
 ```
@@ -55,7 +60,7 @@ pnpm install
 pnpm run dev
 ```
 
-Build for production (runs `tsc -b` + `vite build`):
+Build for production (`tsc -b && vite build`):
 
 ```bash
 npm run build
@@ -67,16 +72,20 @@ Preview production build locally:
 npm run preview
 ```
 
-## Deploying (Static Hosting)
+## Deploying
 
 `vite.config.ts` sets `base: './'` and routing uses `HashRouter`, so `dist/` deploys cleanly to any static host or subpath:
 
-- **Vercel**: Connect repository or run `vercel --prod` with build command `npm run build` and output directory `dist`.
-- **Netlify**: Connect repository or run `netlify deploy --prod --dir=dist` with build command `npm run build`.
-- **GitHub Pages**: Run `npm run build` and publish the `dist/` folder (e.g., via GitHub Actions `actions/upload-pages-artifact` + `actions/deploy-pages` or `gh-pages -d dist`). Because `base: './'` and `HashRouter` are configured, `/<repo>/` subpaths work without rewrite rules.
+- **GitHub Pages (Automated via `.github/workflows/deploy.yml`)**:
+  1. Push your branch (`main` or `master`) to `https://github.com/Pranjalbudaniya/studyflow`.
+  2. On GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+  3. Every push automatically runs `npm install && npm run build` and deploys `dist/` to `https://pranjalbudaniya.github.io/studyflow/`.
+- **Vercel**: Import `Pranjalbudaniya/studyflow` (or run `vercel --prod`) with build command `npm run build` and output directory `dist`.
+- **Netlify**: Import `Pranjalbudaniya/studyflow` (or run `netlify deploy --prod --dir=dist`) with build command `npm run build` and publish directory `dist`.
 
 ## Assumptions
 
+- **Default seed color**: `#30ABF2` (Sky) is used as the initial Material You dynamic color seed.
 - **Midnight-crossing study sessions**: Logged study sessions that span past midnight count toward their local start day (`YYYY-MM-DD`) so daily totals remain deterministic and DST-safe via `date-fns`.
 - **Timetable midnight validation**: Recurring timetable blocks must stay within a single calendar day (`startMin < endMin <= 1440`); when an end time precedes start time, the dialog offers a one-click split across midnight into two blocks.
 - **Offline icons & fonts**: `index.html` links Google Fonts (`Roboto` and `Material Symbols Rounded`), and `Icon.tsx` bundles inline 24×24 SVG paths for all UI and subject icons so the entire app renders cleanly offline without ligature text fallback.

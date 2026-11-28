@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { formatTimerMs } from '../../lib/dates';
 import { MAX_NOTE_LEN } from '../../lib/schemas';
 import {
   getDisplayMs,
@@ -14,9 +13,10 @@ import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
-import { ProgressRing } from '../ui/ProgressRing';
+import { Select } from '../ui/Select';
 import { useSnackbar } from '../ui/Snackbar';
 import { FocusRatingDialog } from './FocusRatingDialog';
+import { TimerRingDisplay } from './TimerRingDisplay';
 import { useTimerNow } from './useTimerNow';
 
 export function TimerCard() {
@@ -83,11 +83,7 @@ export function TimerCard() {
   };
 
   const handleResume = () => {
-    setTimer((prev) => ({
-      ...prev,
-      status: 'running',
-      startedAt: Date.now(),
-    }));
+    setTimer((prev) => ({ ...prev, status: 'running', startedAt: Date.now() }));
   };
 
   const handleStopAndSave = () => {
@@ -102,21 +98,20 @@ export function TimerCard() {
       enqueueSnackbar({ message: 'Session under 1 minute discarded' });
       return;
     }
-    const subId = selectedSubjectId;
-    if (!subId) {
+    if (!selectedSubjectId) {
       enqueueSnackbar({ message: 'Select a subject before saving' });
       return;
     }
     const durationMin = Math.max(1, Math.min(720, Math.round(totalMs / 60000)));
     const startIso = new Date(Date.now() - durationMin * 60000).toISOString();
     const sessionId = addSession({
-      subjectId: subId,
+      subjectId: selectedSubjectId,
       start: startIso,
       durationMin,
       mode: timer.kind === 'stopwatch' ? 'stopwatch' : 'pomodoro',
       note: timer.note?.trim() || undefined,
     });
-    resetTimer(timer.kind, subId);
+    resetTimer(timer.kind, selectedSubjectId);
     enqueueSnackbar({ message: `Saved ${durationMin} min study session` });
     setRatingTarget({ id: sessionId, minutes: durationMin });
   };
@@ -185,44 +180,12 @@ export function TimerCard() {
             </div>
           )}
 
-          <div
-            style={{
-              position: 'relative',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '4px 0',
-            }}
-          >
-            <ProgressRing
-              valuePct={timer.status === 'idle' && timer.kind !== 'stopwatch' ? 0 : progressPct}
-              size={184}
-              strokeWidth={10}
-              color={isBreak ? 'var(--md-sys-color-tertiary)' : 'var(--md-sys-color-primary)'}
-              label=""
-            />
-            <div
-              style={{
-                position: 'absolute',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-              }}
-            >
-              <span className="t-display-small" style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 500 }}>
-                {formatTimerMs(displayMs)}
-              </span>
-              <span className="t-label-medium" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
-                {timer.status === 'running'
-                  ? 'Running'
-                  : timer.status === 'paused'
-                    ? 'Paused'
-                    : isBreak
-                      ? 'Break ready'
-                      : 'Ready'}
-              </span>
-            </div>
-          </div>
+          <TimerRingDisplay
+            timer={timer}
+            displayMs={displayMs}
+            progressPct={progressPct}
+            isBreak={isBreak}
+          />
 
           {noSubjects ? (
             <div
@@ -242,25 +205,13 @@ export function TimerCard() {
             </div>
           ) : (
             <div className="sf-grid-2" style={{ width: '100%', textAlign: 'left' }}>
-              <div className="m3-field">
-                <label htmlFor="timer-subject" className="m3-field-label">
-                  Subject
-                </label>
-                <select
-                  id="timer-subject"
-                  className="m3-select"
-                  value={selectedSubjectId}
-                  onChange={(e) =>
-                    setTimer((prev) => ({ ...prev, subjectId: e.target.value }))
-                  }
-                >
-                  {subjects.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <Select
+                id="timer-subject"
+                label="Subject"
+                value={selectedSubjectId}
+                options={subjects.map((s) => ({ value: s.id, label: s.name }))}
+                onChange={(val) => setTimer((prev) => ({ ...prev, subjectId: val }))}
+              />
 
               <div className="m3-field">
                 <label htmlFor="timer-note" className="m3-field-label">
@@ -273,9 +224,7 @@ export function TimerCard() {
                   maxLength={MAX_NOTE_LEN}
                   placeholder="Chapter or problem set..."
                   value={timer.note ?? ''}
-                  onChange={(e) =>
-                    setTimer((prev) => ({ ...prev, note: e.target.value }))
-                  }
+                  onChange={(e) => setTimer((prev) => ({ ...prev, note: e.target.value }))}
                 />
               </div>
             </div>
@@ -283,11 +232,7 @@ export function TimerCard() {
 
           <div className="sf-row" style={{ justifyContent: 'center' }}>
             {timer.status === 'idle' && (
-              <Button
-                icon="play_arrow"
-                disabled={noSubjects && !isBreak}
-                onClick={handleStart}
-              >
+              <Button icon="play_arrow" disabled={noSubjects && !isBreak} onClick={handleStart}>
                 {isBreak ? 'Start break' : 'Start session'}
               </Button>
             )}

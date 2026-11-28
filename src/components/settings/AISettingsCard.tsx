@@ -10,6 +10,7 @@ import type { AIProvider } from '../../types';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Icon } from '../ui/Icon';
+import { Select } from '../ui/Select';
 import { useSnackbar } from '../ui/Snackbar';
 
 export function AISettingsCard() {
@@ -109,23 +110,16 @@ export function AISettingsCard() {
         </div>
 
         <div className="sf-grid-2">
-          <div className="m3-field">
-            <label htmlFor="ai-provider" className="m3-field-label">
-              Provider
-            </label>
-            <select
-              id="ai-provider"
-              className="m3-select"
-              value={settings.provider}
-              onChange={(e) => handleProviderChange(e.target.value as AIProvider)}
-            >
-              {(Object.keys(PROVIDER_LABELS) as AIProvider[]).map((prov) => (
-                <option key={prov} value={prov}>
-                  {PROVIDER_LABELS[prov]}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            id="ai-provider"
+            label="Provider"
+            value={settings.provider}
+            options={(Object.keys(PROVIDER_LABELS) as AIProvider[]).map((prov) => ({
+              value: prov,
+              label: PROVIDER_LABELS[prov],
+            }))}
+            onChange={(val) => handleProviderChange(val as AIProvider)}
+          />
 
           <div className="m3-field">
             <label htmlFor="ai-model" className="m3-field-label">

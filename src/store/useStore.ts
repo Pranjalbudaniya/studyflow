@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { createId } from '../lib/id';
-import type { StudyFlowExport } from '../lib/schemas';
 import {
   flushPendingWrites,
   readSafeRaw,
@@ -9,88 +8,17 @@ import {
   safeZustandStorage,
   STUDYFLOW_STORAGE_KEY,
 } from '../lib/storage';
-import type {
-  Exam,
-  ID,
-  Settings,
-  StudySession,
-  Subject,
-  Task,
-  TimerState,
-  TimetableBlock,
-} from '../types';
-import { DEFAULT_SETTINGS, generateDemoData, generateStressData } from './seed';
+import type { Settings } from '../types';
+import { generateDemoData, generateStressData } from './seed';
+import { createInitialState, mergeById, type StudyFlowStore } from './storeTypes';
 import { createIdleTimer, getTargetMsForKind } from './timer';
 
-export interface StudyFlowStore {
-  version: number;
-  initialized: boolean;
-  subjects: Subject[];
-  sessions: StudySession[];
-  tasks: Task[];
-  blocks: TimetableBlock[];
-  exams: Exam[];
-  settings: Settings;
-  timer: TimerState;
-
-  // Lifecycle & data management
-  startFresh: () => void;
-  loadDemoData: () => void;
-  loadStressData: () => void;
-  resetAllData: () => void;
-  replaceImportedData: (data: StudyFlowExport) => void;
-  mergeImportedData: (data: StudyFlowExport) => void;
-
-  // Subjects
-  addSubject: (input: Omit<Subject, 'id'>) => ID;
-  updateSubject: (id: ID, patch: Partial<Omit<Subject, 'id'>>) => void;
-  deleteSubject: (id: ID) => void;
-
-  // Sessions
-  addSession: (input: Omit<StudySession, 'id'>) => ID;
-  restoreSession: (session: StudySession) => void;
-  updateSession: (id: ID, patch: Partial<Omit<StudySession, 'id'>>) => void;
-  deleteSession: (id: ID) => void;
-
-  // Tasks
-  addTask: (input: Omit<Task, 'id' | 'createdAt'>) => ID;
-  restoreTask: (task: Task) => void;
-  updateTask: (id: ID, patch: Partial<Omit<Task, 'id' | 'createdAt'>>) => void;
-  deleteTask: (id: ID) => void;
-
-  // Timetable & Exams
-  addBlock: (input: Omit<TimetableBlock, 'id'>) => ID;
-  addBlocks: (inputs: Array<Omit<TimetableBlock, 'id'>>) => void;
-  updateBlock: (id: ID, patch: Partial<Omit<TimetableBlock, 'id'>>) => void;
-  deleteBlock: (id: ID) => void;
-  addExam: (input: Omit<Exam, 'id'>) => ID;
-  updateExam: (id: ID, patch: Partial<Omit<Exam, 'id'>>) => void;
-  deleteExam: (id: ID) => void;
-
-  // Settings
-  updateSettings: (patch: Partial<Settings>) => void;
-
-  // Timer
-  setTimer: (updater: TimerState | ((prev: TimerState) => TimerState)) => void;
-  resetTimer: (kind?: TimerState['kind'], subjectId?: ID) => void;
-}
-
-const initialState = () => ({
-  version: 1,
-  initialized: false,
-  subjects: [] as Subject[],
-  sessions: [] as StudySession[],
-  tasks: [] as Task[],
-  blocks: [] as TimetableBlock[],
-  exams: [] as Exam[],
-  settings: DEFAULT_SETTINGS,
-  timer: createIdleTimer(DEFAULT_SETTINGS.pomodoro),
-});
+export type { StudyFlowStore } from './storeTypes';
 
 export const useStore = create<StudyFlowStore>()(
   persist(
     (set) => ({
-      ...initialState(),
+      ...createInitialState(),
 
       startFresh: () => set({ initialized: true }),
 
@@ -114,7 +42,7 @@ export const useStore = create<StudyFlowStore>()(
 
       resetAllData: () => {
         resetCorruptStorageFlag();
-        set(initialState());
+        set(createInitialState());
         flushPendingWrites();
       },
 
@@ -131,28 +59,18 @@ export const useStore = create<StudyFlowStore>()(
         }),
 
       mergeImportedData: (data) =>
-        set((state) => {
-          const mergeById = <T extends { id: string }>(existing: T[], incoming: T[]): T[] => {
-            const map = new Map(existing.map((item) => [item.id, item]));
-            for (const item of incoming) map.set(item.id, item);
-            return Array.from(map.values());
-          };
-          return {
-            initialized: true,
-            subjects: mergeById(state.subjects, data.subjects),
-            sessions: mergeById(state.sessions, data.sessions),
-            tasks: mergeById(state.tasks, data.tasks),
-            blocks: mergeById(state.blocks, data.blocks),
-            exams: mergeById(state.exams, data.exams),
-          };
-        }),
+        set((state) => ({
+          initialized: true,
+          subjects: mergeById(state.subjects, data.subjects),
+          sessions: mergeById(state.sessions, data.sessions),
+          tasks: mergeById(state.tasks, data.tasks),
+          blocks: mergeById(state.blocks, data.blocks),
+          exams: mergeById(state.exams, data.exams),
+        })),
 
       addSubject: (input) => {
         const id = createId('sub');
-        set((state) => ({
-          initialized: true,
-          subjects: [...state.subjects, { ...input, id }],
-        }));
+        set((state) => ({ initialized: true, subjects: [...state.subjects, { ...input, id }] }));
         return id;
       },
 
@@ -162,16 +80,11 @@ export const useStore = create<StudyFlowStore>()(
         })),
 
       deleteSubject: (id) =>
-        set((state) => ({
-          subjects: state.subjects.filter((s) => s.id !== id),
-        })),
+        set((state) => ({ subjects: state.subjects.filter((s) => s.id !== id) })),
 
       addSession: (input) => {
         const id = createId('ses');
-        set((state) => ({
-          initialized: true,
-          sessions: [{ ...input, id }, ...state.sessions],
-        }));
+        set((state) => ({ initialized: true, sessions: [{ ...input, id }, ...state.sessions] }));
         return id;
       },
 
@@ -188,25 +101,18 @@ export const useStore = create<StudyFlowStore>()(
         })),
 
       deleteSession: (id) =>
-        set((state) => ({
-          sessions: state.sessions.filter((s) => s.id !== id),
-        })),
+        set((state) => ({ sessions: state.sessions.filter((s) => s.id !== id) })),
 
       addTask: (input) => {
         const id = createId('tsk');
         const createdAt = new Date().toISOString();
-        set((state) => ({
-          initialized: true,
-          tasks: [{ ...input, id, createdAt }, ...state.tasks],
-        }));
+        set((state) => ({ initialized: true, tasks: [{ ...input, id, createdAt }, ...state.tasks] }));
         return id;
       },
 
       restoreTask: (task) =>
         set((state) => ({
-          tasks: state.tasks.some((t) => t.id === task.id)
-            ? state.tasks
-            : [task, ...state.tasks],
+          tasks: state.tasks.some((t) => t.id === task.id) ? state.tasks : [task, ...state.tasks],
         })),
 
       updateTask: (id, patch) =>
@@ -224,17 +130,11 @@ export const useStore = create<StudyFlowStore>()(
           }),
         })),
 
-      deleteTask: (id) =>
-        set((state) => ({
-          tasks: state.tasks.filter((t) => t.id !== id),
-        })),
+      deleteTask: (id) => set((state) => ({ tasks: state.tasks.filter((t) => t.id !== id) })),
 
       addBlock: (input) => {
         const id = createId('blk');
-        set((state) => ({
-          initialized: true,
-          blocks: [...state.blocks, { ...input, id }],
-        }));
+        set((state) => ({ initialized: true, blocks: [...state.blocks, { ...input, id }] }));
         return id;
       },
 
@@ -249,17 +149,11 @@ export const useStore = create<StudyFlowStore>()(
           blocks: state.blocks.map((b) => (b.id === id ? { ...b, ...patch } : b)),
         })),
 
-      deleteBlock: (id) =>
-        set((state) => ({
-          blocks: state.blocks.filter((b) => b.id !== id),
-        })),
+      deleteBlock: (id) => set((state) => ({ blocks: state.blocks.filter((b) => b.id !== id) })),
 
       addExam: (input) => {
         const id = createId('exm');
-        set((state) => ({
-          initialized: true,
-          exams: [...state.exams, { ...input, id }],
-        }));
+        set((state) => ({ initialized: true, exams: [...state.exams, { ...input, id }] }));
         return id;
       },
 
@@ -268,10 +162,7 @@ export const useStore = create<StudyFlowStore>()(
           exams: state.exams.map((e) => (e.id === id ? { ...e, ...patch } : e)),
         })),
 
-      deleteExam: (id) =>
-        set((state) => ({
-          exams: state.exams.filter((e) => e.id !== id),
-        })),
+      deleteExam: (id) => set((state) => ({ exams: state.exams.filter((e) => e.id !== id) })),
 
       updateSettings: (patch) =>
         set((state) => {
@@ -318,11 +209,11 @@ export const useStore = create<StudyFlowStore>()(
       storage: createJSONStorage(() => safeZustandStorage),
       migrate: (persistedState: unknown, version: number) => {
         if (!persistedState || typeof persistedState !== 'object') {
-          return initialState();
+          return createInitialState();
         }
         if (version <= 1) {
           return {
-            ...initialState(),
+            ...createInitialState(),
             ...(persistedState as Partial<StudyFlowStore>),
             version: 1,
           };
@@ -333,7 +224,6 @@ export const useStore = create<StudyFlowStore>()(
   ),
 );
 
-// Sync state across browser tabs via storage event
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
     if (event.key !== STUDYFLOW_STORAGE_KEY) return;
@@ -342,10 +232,7 @@ if (typeof window !== 'undefined') {
     try {
       const parsed = JSON.parse(raw) as { state?: Partial<StudyFlowStore> };
       if (parsed && parsed.state) {
-        useStore.setState((prev) => ({
-          ...prev,
-          ...parsed.state,
-        }));
+        useStore.setState((prev) => ({ ...prev, ...parsed.state }));
       }
     } catch {
       // Corrupt check handled inside readSafeRaw

@@ -6,6 +6,7 @@ import { useStore } from '../../store/useStore';
 import type { StudySession } from '../../types';
 import { Button } from '../ui/Button';
 import { FormDialog } from '../ui/FormDialog';
+import { Select } from '../ui/Select';
 
 interface ManualSessionDialogProps {
   open: boolean;
@@ -111,28 +112,20 @@ export function ManualSessionDialog({
         </>
       }
     >
-      <div className="m3-field">
-        <label htmlFor="man-sub" className="m3-field-label">
-          Subject
-        </label>
-        <select
-          id="man-sub"
-          className="m3-select"
-          value={subjectId}
-          onChange={(e) => setSubjectId(e.target.value)}
-          required
-        >
-          {subjects.length === 0 && <option value="">No subjects available</option>}
-          {initial && !subjects.some((s) => s.id === initial.subjectId) && (
-            <option value={initial.subjectId}>Deleted subject</option>
-          )}
-          {subjects.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Select
+        id="man-sub"
+        label="Subject"
+        value={subjectId}
+        disabled={subjects.length === 0}
+        placeholder="No subjects available"
+        options={[
+          ...(initial && !subjects.some((s) => s.id === initial.subjectId)
+            ? [{ value: initial.subjectId, label: 'Deleted subject' }]
+            : []),
+          ...subjects.map((s) => ({ value: s.id, label: s.name })),
+        ]}
+        onChange={setSubjectId}
+      />
 
       <div className="sf-grid-2">
         <div className="m3-field">
@@ -188,26 +181,20 @@ export function ManualSessionDialog({
           )}
         </div>
 
-        <div className="m3-field">
-          <label htmlFor="man-rate" className="m3-field-label">
-            Focus rating (optional)
-          </label>
-          <select
-            id="man-rate"
-            className="m3-select"
-            value={focusRating}
-            onChange={(e) =>
-              setFocusRating(e.target.value === '' ? '' : Number(e.target.value))
-            }
-          >
-            <option value="">Not rated</option>
-            <option value="5">5 — Deep flow</option>
-            <option value="4">4 — Strong focus</option>
-            <option value="3">3 — Steady</option>
-            <option value="2">2 — Distracted</option>
-            <option value="1">1 — Scattered</option>
-          </select>
-        </div>
+        <Select
+          id="man-rate"
+          label="Focus rating (optional)"
+          value={focusRating === '' ? '' : String(focusRating)}
+          options={[
+            { value: '', label: 'Not rated' },
+            { value: '5', label: '5 — Deep flow' },
+            { value: '4', label: '4 — Strong focus' },
+            { value: '3', label: '3 — Steady' },
+            { value: '2', label: '2 — Distracted' },
+            { value: '1', label: '1 — Scattered' },
+          ]}
+          onChange={(val) => setFocusRating(val === '' ? '' : Number(val))}
+        />
       </div>
 
       <div className="m3-field">

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { TaskBoardView } from '../components/tasks/TaskBoardView';
 import { TaskCardItem } from '../components/tasks/TaskCardItem';
 import { TaskCharts } from '../components/tasks/TaskCharts';
 import { TaskFormDialog } from '../components/tasks/TaskFormDialog';
@@ -260,64 +261,19 @@ export default function Tasks() {
           ))}
         </div>
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-            gap: 16,
-            alignItems: 'start',
+        <TaskBoardView
+          tasks={filteredTasks}
+          subMap={subMap}
+          onAddInColumn={openNewDialog}
+          onToggleDone={handleToggleDone}
+          onStatusChange={(t, status) => updateTask(t.id, { status })}
+          onToggleSubtask={handleToggleSubtask}
+          onEdit={(t) => {
+            setEditing(t);
+            setDialogOpen(true);
           }}
-        >
-          {(['todo', 'doing', 'done'] as const).map((colStatus) => {
-            const colTitle = colStatus === 'todo' ? 'To do' : colStatus === 'doing' ? 'Doing' : 'Done';
-            const colTasks = filteredTasks.filter((t) => t.status === colStatus);
-            return (
-              <Card key={colStatus} variant="filled" style={{ padding: 14 }}>
-                <div className="sf-stack" style={{ gap: 10 }}>
-                  <div className="sf-row" style={{ justifyContent: 'space-between' }}>
-                    <h3 className="t-title-medium">
-                      {colTitle} ({colTasks.length})
-                    </h3>
-                    <button
-                      type="button"
-                      className="sf-icon-btn"
-                      style={{ width: 34, height: 34 }}
-                      aria-label={`Add task in ${colTitle}`}
-                      onClick={() => openNewDialog(colStatus)}
-                    >
-                      <Icon name="add" size={20} />
-                    </button>
-                  </div>
-                  {colTasks.length === 0 ? (
-                    <div
-                      className="t-body-small"
-                      style={{ padding: '16px 8px', textAlign: 'center', color: 'var(--md-sys-color-on-surface-variant)' }}
-                    >
-                      No tasks in {colTitle}
-                    </div>
-                  ) : (
-                    colTasks.map((task) => (
-                      <TaskCardItem
-                        key={task.id}
-                        task={task}
-                        subject={task.subjectId ? subMap.get(task.subjectId) : undefined}
-                        showMoveButtons
-                        onToggleDone={handleToggleDone}
-                        onStatusChange={(t, status) => updateTask(t.id, { status })}
-                        onToggleSubtask={handleToggleSubtask}
-                        onEdit={(t) => {
-                          setEditing(t);
-                          setDialogOpen(true);
-                        }}
-                        onDelete={handleDelete}
-                      />
-                    ))
-                  )}
-                </div>
-              </Card>
-            );
-          })}
-        </div>
+          onDelete={handleDelete}
+        />
       )}
 
       <button

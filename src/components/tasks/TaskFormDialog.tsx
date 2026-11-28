@@ -4,6 +4,7 @@ import { useStore } from '../../store/useStore';
 import type { Subtask, Task } from '../../types';
 import { Button } from '../ui/Button';
 import { FormDialog } from '../ui/FormDialog';
+import { Select } from '../ui/Select';
 import { SubtaskEditor } from './SubtaskEditor';
 
 interface TaskFormDialogProps {
@@ -128,27 +129,19 @@ export function TaskFormDialog({
       </div>
 
       <div className="sf-grid-2">
-        <div className="m3-field">
-          <label htmlFor="task-sub" className="m3-field-label">
-            Subject (optional)
-          </label>
-          <select
-            id="task-sub"
-            className="m3-select"
-            value={subjectId}
-            onChange={(e) => setSubjectId(e.target.value)}
-          >
-            <option value="">No subject</option>
-            {initial?.subjectId && !subjects.some((s) => s.id === initial.subjectId) && (
-              <option value={initial.subjectId}>Deleted subject</option>
-            )}
-            {subjects.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          id="task-sub"
+          label="Subject (optional)"
+          value={subjectId}
+          options={[
+            { value: '', label: 'No subject' },
+            ...(initial?.subjectId && !subjects.some((s) => s.id === initial.subjectId)
+              ? [{ value: initial.subjectId, label: 'Deleted subject' }]
+              : []),
+            ...subjects.map((s) => ({ value: s.id, label: s.name })),
+          ]}
+          onChange={setSubjectId}
+        />
 
         <div className="m3-field">
           <label htmlFor="task-due" className="m3-field-label">

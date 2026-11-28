@@ -2,6 +2,7 @@ import type { Subject, Task } from '../../types';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Icon } from '../ui/Icon';
+import { Select } from '../ui/Select';
 
 export type TaskViewMode = 'list' | 'board';
 export type StatusFilter = 'all' | 'todo' | 'doing' | 'done';
@@ -98,17 +99,17 @@ export function TaskToolbar({
               />
             </div>
 
-            <select
-              className="m3-select"
-              style={{ width: 'auto', minHeight: 42 }}
+            <Select
+              compact
               aria-label="Sort tasks"
               value={sortBy}
-              onChange={(e) => onSortChange(e.target.value as SortKey)}
-            >
-              <option value="due">Sort: Due date</option>
-              <option value="priority">Sort: Priority</option>
-              <option value="created">Sort: Created</option>
-            </select>
+              options={[
+                { value: 'due', label: 'Sort: Due date' },
+                { value: 'priority', label: 'Sort: Priority' },
+                { value: 'created', label: 'Sort: Created' },
+              ]}
+              onChange={(val) => onSortChange(val as SortKey)}
+            />
           </div>
         </div>
 
@@ -139,33 +140,29 @@ export function TaskToolbar({
             Due today
           </button>
 
-          <select
-            className="m3-select"
-            style={{ width: 'auto', minHeight: 36, padding: '4px 10px', fontSize: 13 }}
+          <Select
+            compact
             aria-label="Filter by priority"
             value={priorityFilter}
-            onChange={(e) => onPriorityFilterChange(e.target.value as 'all' | Task['priority'])}
-          >
-            <option value="all">Priority: All</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
+            options={[
+              { value: 'all', label: 'Priority: All' },
+              { value: 'high', label: 'High' },
+              { value: 'medium', label: 'Medium' },
+              { value: 'low', label: 'Low' },
+            ]}
+            onChange={(val) => onPriorityFilterChange(val as 'all' | Task['priority'])}
+          />
 
-          <select
-            className="m3-select"
-            style={{ width: 'auto', minHeight: 36, padding: '4px 10px', fontSize: 13 }}
+          <Select
+            compact
             aria-label="Filter by subject"
             value={subjectFilter}
-            onChange={(e) => onSubjectFilterChange(e.target.value)}
-          >
-            <option value="all">Subject: All</option>
-            {subjects.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: 'all', label: 'Subject: All' },
+              ...subjects.map((s) => ({ value: s.id, label: s.name })),
+            ]}
+            onChange={onSubjectFilterChange}
+          />
 
           {hasFilters && (
             <Button size="sm" variant="text" onClick={onClearFilters}>

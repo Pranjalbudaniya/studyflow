@@ -13,6 +13,7 @@ import { useStore } from '../../store/useStore';
 import type { ActiveTimerBadge } from '../shell/TopBar';
 import { Button } from '../ui/Button';
 import { FormDialog } from '../ui/FormDialog';
+import { Select } from '../ui/Select';
 import { useSnackbar } from '../ui/Snackbar';
 import { useTimerNow } from './useTimerNow';
 
@@ -248,23 +249,13 @@ export function GlobalTimerMonitor() {
             The subject selected for your active timer was deleted. Choose another subject to keep tracking or discard the timer.
           </p>
           {subjects.length > 0 && (
-            <div className="m3-field">
-              <label htmlFor="orphan-sub" className="m3-field-label">
-                Save under subject
-              </label>
-              <select
-                id="orphan-sub"
-                className="m3-select"
-                value={replacementSubId}
-                onChange={(e) => setReplacementSubId(e.target.value)}
-              >
-                {subjects.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Select
+              id="orphan-sub"
+              label="Save under subject"
+              value={replacementSubId}
+              options={subjects.map((s) => ({ value: s.id, label: s.name }))}
+              onChange={setReplacementSubId}
+            />
           )}
         </div>
       </FormDialog>

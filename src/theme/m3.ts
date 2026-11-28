@@ -49,10 +49,10 @@ export interface SeedPreset {
   hex: string;
 }
 
-export const DEFAULT_SEED_COLOR = '#6750A4';
+export const DEFAULT_SEED_COLOR = '#30ABF2';
 
 export const SEED_PRESETS: SeedPreset[] = [
-  { name: 'Violet', hex: '#6750A4' },
+  { name: 'Sky', hex: '#30ABF2' },
   { name: 'Ocean', hex: '#0061A4' },
   { name: 'Teal', hex: '#006A60' },
   { name: 'Forest', hex: '#386A20' },

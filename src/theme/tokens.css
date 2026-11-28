@@ -38,8 +38,8 @@
   --sf-bottombar-height: 76px;
 
   /* Font */
-  --md-ref-typeface-plain: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --md-ref-typeface-brand: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --md-ref-typeface-plain: 'Roboto', 'Adwaita Sans', 'DejaVu Sans', 'Liberation Sans', sans-serif;
+  --md-ref-typeface-brand: 'Roboto', 'Adwaita Sans', 'DejaVu Sans', 'Liberation Sans', sans-serif;
 
   color-scheme: light;
 }

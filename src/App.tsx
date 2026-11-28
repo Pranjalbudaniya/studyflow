@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/shell/AppShell';
 import { StorageBanner } from './components/shell/StorageBanner';
+import { GlobalTimerMonitor, useActiveTimerBadge } from './components/study/GlobalTimerMonitor';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { SnackbarProvider } from './components/ui/Snackbar';
 import { useStore } from './store/useStore';
@@ -32,6 +33,7 @@ function AppContent() {
   const themeMode = useStore((s) => s.settings.themeMode);
   const updateSettings = useStore((s) => s.updateSettings);
   const resetAllData = useStore((s) => s.resetAllData);
+  const activeTimer = useActiveTimerBadge();
 
   return (
     <ThemeProvider
@@ -42,8 +44,9 @@ function AppContent() {
     >
       <SnackbarProvider>
         <ErrorBoundary scope="StudyFlow" onReset={resetAllData}>
+          <GlobalTimerMonitor />
           <HashRouter>
-            <AppShell systemBanner={<StorageBanner />}>
+            <AppShell activeTimer={activeTimer} systemBanner={<StorageBanner />}>
               <Suspense fallback={<RouteLoader />}>
                 <Routes>
                   <Route

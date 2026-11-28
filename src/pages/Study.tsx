@@ -1,25 +1,17 @@
 import { useMemo, useState } from 'react';
-import { format, parseISO } from 'date-fns';
 import { ChartCard, type ChartRange } from '../components/charts/ChartCard';
 import { Donut } from '../components/charts/Donut';
 import { StackedBar } from '../components/charts/StackedBar';
 import { TrendLine } from '../components/charts/TrendLine';
 import { ManualSessionDialog } from '../components/study/ManualSessionDialog';
+import { SessionHistoryCard } from '../components/study/SessionHistoryCard';
 import { TimerCard } from '../components/study/TimerCard';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Heatmap } from '../components/ui/Heatmap';
-import { Icon } from '../components/ui/Icon';
 import { useSnackbar } from '../components/ui/Snackbar';
-import { SubjectChip } from '../components/ui/SubjectChip';
-import {
-  formatHoursDecimal,
-  formatMinutes,
-  formatShortDate,
-  todayKey,
-  toLocalDateKey,
-} from '../lib/dates';
+import { formatHoursDecimal, formatMinutes } from '../lib/dates';
 import {
   getFocusTrend,
   getMinutesBySubject,
@@ -52,8 +44,6 @@ export default function Study() {
   const { enqueueSnackbar } = useSnackbar();
 
   const [range, setRange] = useState<ChartRange>('30D');
-  const [filterSubId, setFilterSubId] = useState<string>('all');
-  const [visibleLimit, setVisibleLimit] = useState(50);
   const [manualOpen, setManualOpen] = useState(false);
   const [editingSession, setEditingSession] = useState<StudySession | null>(null);
 
@@ -84,11 +74,7 @@ export default function Study() {
     [sessions, range, settings.weekStartsOn],
   );
   const hasWeeklyData = weeklyTrend.some((w) => w.minutes > 0);
-
-  const focusTrend = useMemo(
-    () => getFocusTrend(sessions, daysLimit),
-    [sessions, daysLimit],
-  );
+  const focusTrend = useMemo(() => getFocusTrend(sessions, daysLimit), [sessions, daysLimit]);
 
   const stackedSeries = useMemo(() => {
     const base = subjects.slice(0, 8).map((s) => ({
@@ -96,44 +82,11 @@ export default function Study() {
       label: s.name,
       color: harmonizeSubjectColor(s.color, colors.primary),
     }));
-    const hasDeleted = sessions.some((ses) => !subMap.has(ses.subjectId));
-    if (hasDeleted) {
+    if (sessions.some((ses) => !subMap.has(ses.subjectId))) {
       base.push({ key: '__deleted__', label: 'Deleted subject', color: '#787579' });
     }
     return base;
   }, [subjects, sessions, subMap, colors.primary]);
-
-  const filteredSessions = useMemo(() => {
-    const sorted = [...sessions].sort((a, b) => b.start.localeCompare(a.start));
-    if (filterSubId === 'all') return sorted;
-    if (filterSubId === '__deleted__') {
-      return sorted.filter((s) => !subMap.has(s.subjectId));
-    }
-    return sorted.filter((s) => s.subjectId === filterSubId);
-  }, [sessions, filterSubId, subMap]);
-
-  const groupedSessions = useMemo(() => {
-    const slice = filteredSessions.slice(0, visibleLimit);
-    const groups: Array<{ dateKey: string; label: string; totalMin: number; items: StudySession[] }> = [];
-    const today = todayKey();
-
-    for (const ses of slice) {
-      const dk = toLocalDateKey(ses.start);
-      let group = groups[groups.length - 1];
-      if (!group || group.dateKey !== dk) {
-        group = {
-          dateKey: dk,
-          label: dk === today ? 'Today' : formatShortDate(dk),
-          totalMin: 0,
-          items: [],
-        };
-        groups.push(group);
-      }
-      group.totalMin += ses.durationMin;
-      group.items.push(ses);
-    }
-    return groups;
-  }, [filteredSessions, visibleLimit]);
 
   const handleOpenManual = () => {
     setEditingSession(null);
@@ -149,12 +102,7 @@ export default function Study() {
             Timestamp-synced Pomodoro &amp; stopwatch that persists across pages and reloads.
           </p>
         </div>
-        <Button
-          variant="tonal"
-          icon="add"
-          disabled={subjects.length === 0}
-          onClick={handleOpenManual}
-        >
+        <Button variant="tonal" icon="add" disabled={subjects.length === 0} onClick={handleOpenManual}>
           Log manual session
         </Button>
       </div>
@@ -227,11 +175,7 @@ export default function Study() {
           emptyDescription="Log your first session to compare subject balance."
         >
           <Donut
-            data={subjectDistribution.map((s) => ({
-              name: s.name,
-              value: s.hours,
-              color: s.color,
-            }))}
+            data={subjectDistribution.map((s) => ({ name: s.name, value: s.hours, color: s.color }))}
             centerValue={`${distTotalHours.toFixed(1)}h`}
             centerLabel="total"
           />
@@ -296,174 +240,23 @@ export default function Study() {
         </ChartCard>
       )}
 
-      <Card>
-        <div className="sf-stack" style={{ gap: 14 }}>
-          <div className="sf-row" style={{ justifyContent: 'space-between' }}>
-            <h3 className="t-title-medium">Session history ({filteredSessions.length})</h3>
-          </div>
-
-          <div className="sf-row" style={{ gap: 8 }}>
-            <button
-              type="button"
-              className={`m3-chip ${filterSubId === 'all' ? 'selected' : ''}`}
-              onClick={() => {
-                setFilterSubId('all');
-                setVisibleLimit(50);
-              }}
-            >
-              All subjects
-            </button>
-            {subjects.map((sub) => (
-              <button
-                key={sub.id}
-                type="button"
-                className={`m3-chip ${filterSubId === sub.id ? 'selected' : ''}`}
-                onClick={() => {
-                  setFilterSubId(sub.id);
-                  setVisibleLimit(50);
-                }}
-              >
-                {sub.name}
-              </button>
-            ))}
-          </div>
-
-          {groupedSessions.length === 0 ? (
-            <EmptyState
-              icon="history"
-              title="No sessions logged"
-              description={
-                filterSubId === 'all'
-                  ? 'Start the focus timer above or log a past study session manually.'
-                  : 'No study sessions match the selected subject filter.'
-              }
-              action={
-                filterSubId !== 'all' ? (
-                  <Button variant="tonal" onClick={() => setFilterSubId('all')}>
-                    Show all subjects
-                  </Button>
-                ) : subjects.length > 0 ? (
-                  <Button variant="tonal" icon="add" onClick={handleOpenManual}>
-                    Log first session
-                  </Button>
-                ) : undefined
-              }
-            />
-          ) : (
-            <div className="sf-stack" style={{ gap: 16 }}>
-              {groupedSessions.map((group) => (
-                <div key={group.dateKey} className="sf-stack" style={{ gap: 8 }}>
-                  <div
-                    className="sf-row"
-                    style={{
-                      justifyContent: 'space-between',
-                      paddingBottom: 4,
-                      borderBottom: '1px solid var(--md-sys-color-outline-variant)',
-                    }}
-                  >
-                    <span className="t-title-small">{group.label}</span>
-                    <span className="t-label-medium" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
-                      {formatMinutes(group.totalMin)}
-                    </span>
-                  </div>
-
-                  {group.items.map((ses) => {
-                    const subject = subMap.get(ses.subjectId);
-                    return (
-                      <div
-                        key={ses.id}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: 12,
-                          padding: '10px 12px',
-                          borderRadius: 'var(--md-sys-shape-corner-medium)',
-                          backgroundColor: 'var(--md-sys-color-surface)',
-                        }}
-                      >
-                        <div className="sf-stack" style={{ gap: 4, minWidth: 0, flex: 1 }}>
-                          <div className="sf-row" style={{ gap: 8 }}>
-                            <SubjectChip subject={subject} compact />
-                            <span className="t-label-medium">{formatMinutes(ses.durationMin)}</span>
-                            <span className="t-body-small" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
-                              {format(parseISO(ses.start), 'HH:mm')} · {ses.mode}
-                            </span>
-                            {ses.focusRating && (
-                              <span
-                                className="t-label-small"
-                                style={{ display: 'inline-flex', alignItems: 'center', gap: 2, color: 'var(--md-sys-color-tertiary)' }}
-                              >
-                                <Icon name="star" size={14} />
-                                {ses.focusRating}/5
-                              </span>
-                            )}
-                          </div>
-                          {ses.note && (
-                            <span
-                              className="t-body-small"
-                              style={{
-                                color: 'var(--md-sys-color-on-surface-variant)',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                              }}
-                              title={ses.note}
-                            >
-                              {ses.note}
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="sf-row" style={{ gap: 2, flexShrink: 0 }}>
-                          <button
-                            type="button"
-                            className="sf-icon-btn m3-interactive"
-                            onClick={() => {
-                              setEditingSession(ses);
-                              setManualOpen(true);
-                            }}
-                            aria-label="Edit session"
-                          >
-                            <Icon name="edit" size={18} />
-                          </button>
-                          <button
-                            type="button"
-                            className="sf-icon-btn m3-interactive"
-                            style={{ color: 'var(--md-sys-color-error)' }}
-                            onClick={() => {
-                              deleteSession(ses.id);
-                              enqueueSnackbar({
-                                message: 'Session deleted',
-                                actionLabel: 'Undo',
-                                onAction: () => restoreSession(ses),
-                              });
-                            }}
-                            aria-label="Delete session"
-                          >
-                            <Icon name="delete" size={18} />
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-
-              {filteredSessions.length > visibleLimit && (
-                <div style={{ display: 'flex', justifyContent: 'center' }}>
-                  <Button
-                    variant="tonal"
-                    onClick={() => setVisibleLimit((prev) => prev + 50)}
-                  >
-                    Show more ({filteredSessions.length - visibleLimit} remaining)
-                  </Button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </Card>
+      <SessionHistoryCard
+        sessions={sessions}
+        subjects={subjects}
+        onOpenManual={handleOpenManual}
+        onEdit={(ses) => {
+          setEditingSession(ses);
+          setManualOpen(true);
+        }}
+        onDelete={(ses) => {
+          deleteSession(ses.id);
+          enqueueSnackbar({
+            message: 'Session deleted',
+            actionLabel: 'Undo',
+            onAction: () => restoreSession(ses),
+          });
+        }}
+      />
 
       <ManualSessionDialog
         open={manualOpen}

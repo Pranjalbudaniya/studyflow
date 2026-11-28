@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChartCard } from '../components/charts/ChartCard';
 import { GroupedBar } from '../components/charts/GroupedBar';
 import { RadarCmp } from '../components/charts/RadarCmp';
 import { StackedBar } from '../components/charts/StackedBar';
 import { ProgressCoachCard } from '../components/progress/ProgressCoachCard';
+import { SyllabusProgressCard } from '../components/progress/SyllabusProgressCard';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -25,7 +26,6 @@ import {
   safePercent,
 } from '../lib/stats';
 import { useStore } from '../store/useStore';
-import { harmonizeSubjectColor } from '../theme/m3';
 import { useTheme } from '../theme/ThemeProvider';
 
 export default function Progress() {
@@ -37,8 +37,6 @@ export default function Progress() {
   const navigate = useNavigate();
   const { colors } = useTheme();
 
-  const [expandedSubjects, setExpandedSubjects] = useState<Record<string, boolean>>({});
-
   const overview = useMemo(() => getStudyOverviewStats(sessions), [sessions]);
   const streak = useMemo(() => getStreakStats(sessions), [sessions]);
   const taskStats = useMemo(
@@ -47,14 +45,8 @@ export default function Progress() {
   );
   const syllabus = useMemo(() => getSyllabusStats(subjects), [subjects]);
   const minutesByDay = useMemo(() => getMinutesMapByDay(sessions), [sessions]);
-  const goals4W = useMemo(
-    () => getGoalsVsActual4Weeks(subjects, sessions),
-    [subjects, sessions],
-  );
-  const monthStats = useMemo(
-    () => getSubjectMonthHours(subjects, sessions),
-    [subjects, sessions],
-  );
+  const goals4W = useMemo(() => getGoalsVsActual4Weeks(subjects, sessions), [subjects, sessions]);
+  const monthStats = useMemo(() => getSubjectMonthHours(subjects, sessions), [subjects, sessions]);
   const hourBuckets = useMemo(() => getTwoHourBuckets(sessions), [sessions]);
   const insights = useMemo(
     () => getInsights(subjects, sessions, tasks, settings.weekStartsOn),
@@ -62,14 +54,7 @@ export default function Progress() {
   );
 
   const sparseStudyData = streak.studiedDaysCount < 3;
-  const monthPct = safePercent(
-    monthStats.daysStudiedThisMonth,
-    monthStats.daysElapsedInMonth,
-  );
-
-  const toggleExpand = (id: string) => {
-    setExpandedSubjects((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+  const monthPct = safePercent(monthStats.daysStudiedThisMonth, monthStats.daysElapsedInMonth);
 
   const toggleTopic = (subjectId: string, topicId: string) => {
     const target = subjects.find((s) => s.id === subjectId);
@@ -77,11 +62,7 @@ export default function Progress() {
     updateSubject(subjectId, {
       topics: target.topics.map((t) =>
         t.id === topicId
-          ? {
-              ...t,
-              done: !t.done,
-              doneAt: !t.done ? new Date().toISOString() : undefined,
-            }
+          ? { ...t, done: !t.done, doneAt: !t.done ? new Date().toISOString() : undefined }
           : t,
       ),
     });
@@ -194,13 +175,11 @@ export default function Progress() {
 
             <Card>
               <div className="sf-stack" style={{ gap: 12 }}>
-                <div className="sf-row" style={{ justifyContent: 'space-between' }}>
-                  <div>
-                    <h3 className="t-title-medium">Study consistency</h3>
-                    <p className="t-body-small" style={{ margin: '2px 0 0', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                      {monthStats.daysStudiedThisMonth} / {monthStats.daysElapsedInMonth} days studied this month ({monthPct}%)
-                    </p>
-                  </div>
+                <div>
+                  <h3 className="t-title-medium">Study consistency</h3>
+                  <p className="t-body-small" style={{ margin: '2px 0 0', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                    {monthStats.daysStudiedThisMonth} / {monthStats.daysElapsedInMonth} days studied this month ({monthPct}%)
+                  </p>
                 </div>
                 <div
                   style={{
@@ -226,137 +205,7 @@ export default function Progress() {
         </>
       )}
 
-      <Card>
-        <div className="sf-stack" style={{ gap: 12 }}>
-          <div className="sf-row" style={{ justifyContent: 'space-between' }}>
-            <div>
-              <h3 className="t-title-medium">Syllabus progress</h3>
-              <p className="t-body-small" style={{ margin: '2px 0 0', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                Expand any subject to check off syllabus topics.
-              </p>
-            </div>
-            <Button size="sm" variant="text" onClick={() => navigate('/subjects')}>
-              Manage subjects
-            </Button>
-          </div>
-
-          {syllabus.perSubject.length === 0 ? (
-            <EmptyState
-              icon="book_2"
-              title="No subjects yet"
-              description="Create subjects and syllabus topics to track your curriculum completion."
-              action={
-                <Button size="sm" variant="tonal" onClick={() => navigate('/subjects')}>
-                  Add subject
-                </Button>
-              }
-            />
-          ) : (
-            <div className="sf-stack" style={{ gap: 10 }}>
-              {syllabus.perSubject.map(({ subject, total, done, pct }) => {
-                const expanded = Boolean(expandedSubjects[subject.id]);
-                const accent = harmonizeSubjectColor(subject.color, colors.primary);
-                return (
-                  <div
-                    key={subject.id}
-                    style={{
-                      padding: '12px 14px',
-                      borderRadius: 'var(--md-sys-shape-corner-medium)',
-                      backgroundColor: 'var(--md-sys-color-surface)',
-                      border: '1px solid var(--md-sys-color-outline-variant)',
-                    }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => toggleExpand(subject.id)}
-                      aria-expanded={expanded}
-                      style={{
-                        width: '100%',
-                        border: 'none',
-                        background: 'transparent',
-                        color: 'inherit',
-                        cursor: 'pointer',
-                        padding: 0,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 8,
-                        textAlign: 'left',
-                      }}
-                    >
-                      <div className="sf-row" style={{ justifyContent: 'space-between', width: '100%' }}>
-                        <div className="sf-row" style={{ gap: 8 }}>
-                          <Icon name={subject.icon} size={20} style={{ color: accent }} />
-                          <span className="t-title-small">{subject.name}</span>
-                        </div>
-                        <div className="sf-row" style={{ gap: 6 }}>
-                          <span className="t-label-medium" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
-                            {total === 0 ? 'No topics' : `${done}/${total} (${pct}%)`}
-                          </span>
-                          <Icon name={expanded ? 'expand_less' : 'expand_more'} size={20} />
-                        </div>
-                      </div>
-                      <div
-                        style={{
-                          width: '100%',
-                          height: 8,
-                          borderRadius: 'var(--md-sys-shape-corner-full)',
-                          backgroundColor: 'var(--md-sys-color-surface-container-highest)',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        <div
-                          style={{
-                            height: '100%',
-                            width: `${pct}%`,
-                            backgroundColor: accent,
-                            borderRadius: 'var(--md-sys-shape-corner-full)',
-                          }}
-                        />
-                      </div>
-                    </button>
-
-                    {expanded && (
-                      <div className="sf-stack" style={{ gap: 6, marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--md-sys-color-outline-variant)' }}>
-                        {subject.topics.length === 0 ? (
-                          <span className="t-body-small" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
-                            No topics added for this subject yet.
-                          </span>
-                        ) : (
-                          subject.topics.map((topic) => (
-                            <label
-                              key={topic.id}
-                              className="t-body-medium"
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 8,
-                                cursor: 'pointer',
-                                color: topic.done
-                                  ? 'var(--md-sys-color-on-surface-variant)'
-                                  : 'var(--md-sys-color-on-surface)',
-                              }}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={topic.done}
-                                onChange={() => toggleTopic(subject.id, topic.id)}
-                                style={{ width: 18, height: 18, accentColor: accent }}
-                              />
-                              <span style={{ textDecoration: topic.done ? 'line-through' : 'none' }}>
-                                {topic.title}
-                              </span>
-                            </label>
-                          ))
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </Card>
+      <SyllabusProgressCard rows={syllabus.perSubject} onToggleTopic={toggleTopic} />
     </div>
   );
 }

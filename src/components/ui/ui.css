@@ -120,6 +120,8 @@
 /* Segmented Buttons */
 .m3-segmented {
   display: inline-flex;
+  width: fit-content;
+  align-self: flex-start;
   border-radius: var(--md-sys-shape-corner-full);
   border: 1px solid var(--md-sys-color-outline);
   overflow: hidden;

@@ -2,6 +2,12 @@ import React, { useMemo, useState } from 'react';
 import { TaskCardItem } from '../components/tasks/TaskCardItem';
 import { TaskCharts } from '../components/tasks/TaskCharts';
 import { TaskFormDialog } from '../components/tasks/TaskFormDialog';
+import {
+  TaskToolbar,
+  type SortKey,
+  type StatusFilter,
+  type TaskViewMode,
+} from '../components/tasks/TaskToolbar';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -11,10 +17,6 @@ import { todayKey } from '../lib/dates';
 import { MAX_TITLE_LEN } from '../lib/schemas';
 import { useStore } from '../store/useStore';
 import type { Task } from '../types';
-
-type ViewMode = 'list' | 'board';
-type StatusFilter = 'all' | 'todo' | 'doing' | 'done';
-type SortKey = 'due' | 'priority' | 'created';
 
 const PRIORITY_RANK: Record<Task['priority'], number> = {
   high: 0,
@@ -32,10 +34,10 @@ export default function Tasks() {
   const { enqueueSnackbar } = useSnackbar();
 
   const [quickTitle, setQuickTitle] = useState('');
-  const [viewMode, setViewMode] = useState<ViewMode>('list');
+  const [viewMode, setViewMode] = useState<TaskViewMode>('list');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [priorityFilter, setPriorityFilter] = useState<'all' | Task['priority']>('all');
-  const [subjectFilter, setSubjectFilter] = useState<string>('all');
+  const [subjectFilter, setSubjectFilter] = useState('all');
   const [onlyOverdue, setOnlyOverdue] = useState(false);
   const [onlyDueToday, setOnlyDueToday] = useState(false);
   const [search, setSearch] = useState('');
@@ -84,12 +86,8 @@ export default function Tasks() {
     return list.sort((a, b) => {
       if (a.status === 'done' && b.status !== 'done') return 1;
       if (a.status !== 'done' && b.status === 'done') return -1;
-      if (sortBy === 'priority') {
-        return PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
-      }
-      if (sortBy === 'created') {
-        return b.createdAt.localeCompare(a.createdAt);
-      }
+      if (sortBy === 'priority') return PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
+      if (sortBy === 'created') return b.createdAt.localeCompare(a.createdAt);
       if (a.due && b.due) return a.due.localeCompare(b.due);
       if (a.due) return -1;
       if (b.due) return 1;
@@ -136,9 +134,7 @@ export default function Tasks() {
 
   const handleToggleSubtask = (task: Task, subtaskId: string) => {
     updateTask(task.id, {
-      subtasks: task.subtasks.map((st) =>
-        st.id === subtaskId ? { ...st, done: !st.done } : st,
-      ),
+      subtasks: task.subtasks.map((st) => (st.id === subtaskId ? { ...st, done: !st.done } : st)),
     });
   };
 
@@ -191,136 +187,33 @@ export default function Tasks() {
 
       <TaskCharts tasks={tasks} />
 
-      <Card>
-        <div className="sf-stack" style={{ gap: 12 }}>
-          <div className="sf-row" style={{ justifyContent: 'space-between' }}>
-            <div className="m3-segmented" role="group" aria-label="Task view mode">
-              <button
-                type="button"
-                className={`m3-segmented-btn ${viewMode === 'list' ? 'selected' : ''}`}
-                onClick={() => setViewMode('list')}
-              >
-                <Icon name="view_list" size={18} />
-                List
-              </button>
-              <button
-                type="button"
-                className={`m3-segmented-btn ${viewMode === 'board' ? 'selected' : ''}`}
-                onClick={() => setViewMode('board')}
-              >
-                <Icon name="view_kanban" size={18} />
-                Board
-              </button>
-            </div>
-
-            <div className="sf-row" style={{ flex: 1, justifyContent: 'flex-end', minWidth: 220 }}>
-              <div style={{ position: 'relative', flex: '1 1 180px', maxWidth: 280 }}>
-                <input
-                  type="search"
-                  className="m3-input"
-                  style={{ paddingLeft: 38, minHeight: 42 }}
-                  placeholder="Search tasks..."
-                  aria-label="Search tasks"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-                <Icon
-                  name="search"
-                  size={18}
-                  style={{
-                    position: 'absolute',
-                    left: 12,
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    color: 'var(--md-sys-color-on-surface-variant)',
-                    pointerEvents: 'none',
-                  }}
-                />
-              </div>
-
-              <select
-                className="m3-select"
-                style={{ width: 'auto', minHeight: 42 }}
-                aria-label="Sort tasks"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortKey)}
-              >
-                <option value="due">Sort: Due date</option>
-                <option value="priority">Sort: Priority</option>
-                <option value="created">Sort: Created</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="sf-row" style={{ gap: 8 }}>
-            {(['all', 'todo', 'doing', 'done'] as const).map((st) => (
-              <button
-                key={st}
-                type="button"
-                className={`m3-chip ${statusFilter === st ? 'selected' : ''}`}
-                onClick={() => setStatusFilter(st)}
-              >
-                {st === 'all' ? 'All' : st === 'todo' ? 'To do' : st === 'doing' ? 'Doing' : 'Done'}
-              </button>
-            ))}
-
-            <button
-              type="button"
-              className={`m3-chip ${onlyOverdue ? 'selected' : ''}`}
-              onClick={() => {
-                setOnlyOverdue((v) => !v);
-                if (!onlyOverdue) setOnlyDueToday(false);
-              }}
-            >
-              Overdue
-            </button>
-            <button
-              type="button"
-              className={`m3-chip ${onlyDueToday ? 'selected' : ''}`}
-              onClick={() => {
-                setOnlyDueToday((v) => !v);
-                if (!onlyDueToday) setOnlyOverdue(false);
-              }}
-            >
-              Due today
-            </button>
-
-            <select
-              className="m3-select"
-              style={{ width: 'auto', minHeight: 36, padding: '4px 10px', fontSize: 13 }}
-              aria-label="Filter by priority"
-              value={priorityFilter}
-              onChange={(e) => setPriorityFilter(e.target.value as 'all' | Task['priority'])}
-            >
-              <option value="all">Priority: All</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
-
-            <select
-              className="m3-select"
-              style={{ width: 'auto', minHeight: 36, padding: '4px 10px', fontSize: 13 }}
-              aria-label="Filter by subject"
-              value={subjectFilter}
-              onChange={(e) => setSubjectFilter(e.target.value)}
-            >
-              <option value="all">Subject: All</option>
-              {subjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-
-            {hasFilters && (
-              <Button size="sm" variant="text" onClick={clearFilters}>
-                Clear filters
-              </Button>
-            )}
-          </div>
-        </div>
-      </Card>
+      <TaskToolbar
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        search={search}
+        onSearchChange={setSearch}
+        sortBy={sortBy}
+        onSortChange={setSortBy}
+        statusFilter={statusFilter}
+        onStatusFilterChange={setStatusFilter}
+        onlyOverdue={onlyOverdue}
+        onToggleOverdue={() => {
+          setOnlyOverdue((v) => !v);
+          if (!onlyOverdue) setOnlyDueToday(false);
+        }}
+        onlyDueToday={onlyDueToday}
+        onToggleDueToday={() => {
+          setOnlyDueToday((v) => !v);
+          if (!onlyDueToday) setOnlyOverdue(false);
+        }}
+        priorityFilter={priorityFilter}
+        onPriorityFilterChange={setPriorityFilter}
+        subjectFilter={subjectFilter}
+        onSubjectFilterChange={setSubjectFilter}
+        subjects={subjects}
+        hasFilters={hasFilters}
+        onClearFilters={clearFilters}
+      />
 
       {tasks.length === 0 ? (
         <Card>
@@ -375,42 +268,32 @@ export default function Tasks() {
             alignItems: 'start',
           }}
         >
-          {(
-            [
-              { status: 'todo', title: 'To do' },
-              { status: 'doing', title: 'Doing' },
-              { status: 'done', title: 'Done' },
-            ] as const
-          ).map((col) => {
-            const colTasks = filteredTasks.filter((t) => t.status === col.status);
+          {(['todo', 'doing', 'done'] as const).map((colStatus) => {
+            const colTitle = colStatus === 'todo' ? 'To do' : colStatus === 'doing' ? 'Doing' : 'Done';
+            const colTasks = filteredTasks.filter((t) => t.status === colStatus);
             return (
-              <Card key={col.status} variant="filled" style={{ padding: 14 }}>
+              <Card key={colStatus} variant="filled" style={{ padding: 14 }}>
                 <div className="sf-stack" style={{ gap: 10 }}>
                   <div className="sf-row" style={{ justifyContent: 'space-between' }}>
                     <h3 className="t-title-medium">
-                      {col.title} ({colTasks.length})
+                      {colTitle} ({colTasks.length})
                     </h3>
                     <button
                       type="button"
                       className="sf-icon-btn"
                       style={{ width: 34, height: 34 }}
-                      aria-label={`Add task in ${col.title}`}
-                      onClick={() => openNewDialog(col.status)}
+                      aria-label={`Add task in ${colTitle}`}
+                      onClick={() => openNewDialog(colStatus)}
                     >
                       <Icon name="add" size={20} />
                     </button>
                   </div>
-
                   {colTasks.length === 0 ? (
                     <div
                       className="t-body-small"
-                      style={{
-                        padding: '16px 8px',
-                        textAlign: 'center',
-                        color: 'var(--md-sys-color-on-surface-variant)',
-                      }}
+                      style={{ padding: '16px 8px', textAlign: 'center', color: 'var(--md-sys-color-on-surface-variant)' }}
                     >
-                      No tasks in {col.title}
+                      No tasks in {colTitle}
                     </div>
                   ) : (
                     colTasks.map((task) => (

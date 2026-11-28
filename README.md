@@ -2,9 +2,6 @@
 
 A Google Material Design 3 (Material You) student productivity web app for tracking focus sessions, managing tasks, planning a weekly timetable, and visualizing study progress — 100% client-side with optional BYOK AI assistance.
 
-- **Repository**: [github.com/Pranjalbudaniya/studyflow](https://github.com/Pranjalbudaniya/studyflow)
-- **GitHub Pages URL**: [pranjalbudaniya.github.io/studyflow](https://pranjalbudaniya.github.io/studyflow/)
-
 ## Features
 
 - **Material Design 3 Dynamic Color (`@material/material-color-utilities`)**:
@@ -47,8 +44,6 @@ A Google Material Design 3 (Material You) student productivity web app for track
 ## Running Locally
 
 ```bash
-git clone https://github.com/Pranjalbudaniya/studyflow.git
-cd studyflow
 npm install
 npm run dev
 ```
@@ -77,11 +72,11 @@ npm run preview
 `vite.config.ts` sets `base: './'` and routing uses `HashRouter`, so `dist/` deploys cleanly to any static host or subpath:
 
 - **GitHub Pages (Automated via `.github/workflows/deploy.yml`)**:
-  1. Push your branch (`main` or `master`) to `https://github.com/Pranjalbudaniya/studyflow`.
-  2. On GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions**.
-  3. Every push automatically runs `npm install && npm run build` and deploys `dist/` to `https://pranjalbudaniya.github.io/studyflow/`.
-- **Vercel**: Import `Pranjalbudaniya/studyflow` (preconfigured via `vercel.json` with `npm install`, `npm run build`, and `dist` output) or run `vercel --prod`.
-- **Netlify**: Import `Pranjalbudaniya/studyflow` (or run `netlify deploy --prod --dir=dist`) with build command `npm run build` and publish directory `dist`.
+  1. Push your branch (`main` or `master`) to GitHub.
+  2. In your repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+  3. Every push automatically runs `npm install && npm run build` and deploys `dist/`.
+- **Vercel**: Connect your repository (preconfigured via `vercel.json` with `npm install`, `npm run build`, and `dist` output) or run `vercel --prod`.
+- **Netlify**: Connect your repository (or run `netlify deploy --prod --dir=dist`) with build command `npm run build` and publish directory `dist`.
 
 ## Assumptions
 

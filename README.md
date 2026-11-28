@@ -80,7 +80,7 @@ npm run preview
   1. Push your branch (`main` or `master`) to `https://github.com/Pranjalbudaniya/studyflow`.
   2. On GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions**.
   3. Every push automatically runs `npm install && npm run build` and deploys `dist/` to `https://pranjalbudaniya.github.io/studyflow/`.
-- **Vercel**: Import `Pranjalbudaniya/studyflow` (or run `vercel --prod`) with build command `npm run build` and output directory `dist`.
+- **Vercel**: Import `Pranjalbudaniya/studyflow` (preconfigured via `vercel.json` with `npm install`, `npm run build`, and `dist` output) or run `vercel --prod`.
 - **Netlify**: Import `Pranjalbudaniya/studyflow` (or run `netlify deploy --prod --dir=dist`) with build command `npm run build` and publish directory `dist`.
 
 ## Assumptions

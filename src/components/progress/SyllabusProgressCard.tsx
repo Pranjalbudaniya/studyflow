@@ -5,6 +5,7 @@ import { useTheme } from '../../theme/ThemeProvider';
 import type { Subject } from '../../types';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
+import { Checkbox } from '../ui/Checkbox';
 import { EmptyState } from '../ui/EmptyState';
 import { Icon } from '../ui/Icon';
 
@@ -132,29 +133,30 @@ export function SyllabusProgressCard({
                         </span>
                       ) : (
                         subject.topics.map((topic) => (
-                          <label
+                          <div
                             key={topic.id}
+                            onClick={() => onToggleTopic(subject.id, topic.id)}
                             className="t-body-medium"
                             style={{
                               display: 'flex',
                               alignItems: 'center',
-                              gap: 8,
+                              gap: 10,
                               cursor: 'pointer',
                               color: topic.done
                                 ? 'var(--md-sys-color-on-surface-variant)'
                                 : 'var(--md-sys-color-on-surface)',
                             }}
                           >
-                            <input
-                              type="checkbox"
+                            <Checkbox
                               checked={topic.done}
+                              color={accent}
+                              ariaLabel={`Mark ${topic.title} completed`}
                               onChange={() => onToggleTopic(subject.id, topic.id)}
-                              style={{ width: 18, height: 18, accentColor: accent }}
                             />
                             <span style={{ textDecoration: topic.done ? 'line-through' : 'none' }}>
                               {topic.title}
                             </span>
-                          </label>
+                          </div>
                         ))
                       )}
                     </div>

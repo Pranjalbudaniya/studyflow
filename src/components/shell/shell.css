@@ -42,14 +42,22 @@
 }
 
 .sf-rail-logo {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--md-sys-shape-corner-large);
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
   background-color: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition:
+    border-radius var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-spring),
+    transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-spring);
+}
+
+.sf-rail-brand:hover .sf-rail-logo {
+  border-radius: 26px;
+  transform: scale(1.05);
 }
 
 .sf-rail-items {

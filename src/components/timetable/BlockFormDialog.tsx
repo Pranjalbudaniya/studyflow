@@ -9,6 +9,7 @@ import { MAX_TITLE_LEN } from '../../lib/schemas';
 import { useStore } from '../../store/useStore';
 import type { DayIndex, TimetableBlock } from '../../types';
 import { Button } from '../ui/Button';
+import { TimeField } from '../ui/DateTimeField';
 import { FormDialog } from '../ui/FormDialog';
 import { Select } from '../ui/Select';
 import { BlockOverlapAlerts } from './BlockOverlapAlerts';
@@ -250,33 +251,19 @@ export function BlockFormDialog({
       </div>
 
       <div className="sf-grid-2">
-        <div className="m3-field">
-          <label htmlFor="blk-start" className="m3-field-label">
-            Start time
-          </label>
-          <input
-            id="blk-start"
-            type="time"
-            className="m3-input"
-            value={startStr}
-            onChange={(e) => setStartStr(e.target.value)}
-            required
-          />
-        </div>
+        <TimeField
+          id="blk-start"
+          label="Start time"
+          value={startStr}
+          onChange={setStartStr}
+        />
 
-        <div className="m3-field">
-          <label htmlFor="blk-end" className="m3-field-label">
-            End time
-          </label>
-          <input
-            id="blk-end"
-            type="time"
-            className="m3-input"
-            value={endStr}
-            onChange={(e) => setEndStr(e.target.value)}
-            required
-          />
-        </div>
+        <TimeField
+          id="blk-end"
+          label="End time"
+          value={endStr}
+          onChange={setEndStr}
+        />
       </div>
 
       <BlockOverlapAlerts

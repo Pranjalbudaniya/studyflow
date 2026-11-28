@@ -3,6 +3,7 @@ import { MAX_NOTE_LEN, MAX_TITLE_LEN } from '../../lib/schemas';
 import { useStore } from '../../store/useStore';
 import type { Subtask, Task } from '../../types';
 import { Button } from '../ui/Button';
+import { DateField } from '../ui/DateTimeField';
 import { FormDialog } from '../ui/FormDialog';
 import { Select } from '../ui/Select';
 import { SubtaskEditor } from './SubtaskEditor';
@@ -143,18 +144,13 @@ export function TaskFormDialog({
           onChange={setSubjectId}
         />
 
-        <div className="m3-field">
-          <label htmlFor="task-due" className="m3-field-label">
-            Due date (optional)
-          </label>
-          <input
-            id="task-due"
-            type="date"
-            className="m3-input"
-            value={due}
-            onChange={(e) => setDue(e.target.value)}
-          />
-        </div>
+        <DateField
+          id="task-due"
+          label="Due date (optional)"
+          value={due}
+          optional
+          onChange={setDue}
+        />
       </div>
 
       <div className="sf-grid-2">

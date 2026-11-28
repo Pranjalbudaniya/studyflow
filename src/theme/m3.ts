@@ -77,10 +77,11 @@ export function generateM3Colors(
   const safeHex = normalizeSeedColor(seedHex);
   const theme = themeFromSourceColor(argbFromHex(safeHex));
   const scheme = mode === 'dark' ? theme.schemes.dark : theme.schemes.light;
-  const neutral = theme.palettes.neutral;
-
+  const nv = theme.palettes.neutralVariant;
+  const n1 = theme.palettes.neutral;
   const isDark = mode === 'dark';
 
+  // M3 Expressive surfaces subtly inherit the seed hue via neutralVariant tones
   return {
     primary: hexFromArgb(scheme.primary),
     onPrimary: hexFromArgb(scheme.onPrimary),
@@ -98,16 +99,16 @@ export function generateM3Colors(
     onError: hexFromArgb(scheme.onError),
     errorContainer: hexFromArgb(scheme.errorContainer),
     onErrorContainer: hexFromArgb(scheme.onErrorContainer),
-    background: hexFromArgb(neutral.tone(isDark ? 6 : 98)),
+    background: hexFromArgb(n1.tone(isDark ? 6 : 98)),
     onBackground: hexFromArgb(scheme.onBackground),
-    surface: hexFromArgb(neutral.tone(isDark ? 6 : 98)),
-    surfaceDim: hexFromArgb(neutral.tone(isDark ? 6 : 87)),
-    surfaceBright: hexFromArgb(neutral.tone(isDark ? 24 : 98)),
-    surfaceContainerLowest: hexFromArgb(neutral.tone(isDark ? 4 : 100)),
-    surfaceContainerLow: hexFromArgb(neutral.tone(isDark ? 10 : 96)),
-    surfaceContainer: hexFromArgb(neutral.tone(isDark ? 12 : 94)),
-    surfaceContainerHigh: hexFromArgb(neutral.tone(isDark ? 17 : 92)),
-    surfaceContainerHighest: hexFromArgb(neutral.tone(isDark ? 22 : 90)),
+    surface: hexFromArgb(nv.tone(isDark ? 7 : 98)),
+    surfaceDim: hexFromArgb(nv.tone(isDark ? 6 : 87)),
+    surfaceBright: hexFromArgb(nv.tone(isDark ? 24 : 98)),
+    surfaceContainerLowest: hexFromArgb(n1.tone(isDark ? 4 : 100)),
+    surfaceContainerLow: hexFromArgb(nv.tone(isDark ? 11 : 96)),
+    surfaceContainer: hexFromArgb(nv.tone(isDark ? 14 : 94)),
+    surfaceContainerHigh: hexFromArgb(nv.tone(isDark ? 18 : 91)),
+    surfaceContainerHighest: hexFromArgb(nv.tone(isDark ? 23 : 88)),
     onSurface: hexFromArgb(scheme.onSurface),
     surfaceVariant: hexFromArgb(scheme.surfaceVariant),
     onSurfaceVariant: hexFromArgb(scheme.onSurfaceVariant),
@@ -172,7 +173,6 @@ export function applyM3Theme(
     root.style.setProperty(cssVar, tokens[key]);
   }
 
-  // Generate tonal heatmap steps from primary & surface-container
   const safeHex = normalizeSeedColor(seedHex);
   const primaryPalette = themeFromSourceColor(argbFromHex(safeHex)).palettes.primary;
   if (mode === 'light') {
@@ -203,29 +203,49 @@ export function harmonizeSubjectColor(
 ): string {
   const safeSubject = isValidHexColor(subjectHex) ? subjectHex : '#4F46E5';
   const safePrimary = isValidHexColor(primaryHex) ? primaryHex : DEFAULT_SEED_COLOR;
-  const harmonized = Blend.harmonize(
-    argbFromHex(safeSubject),
-    argbFromHex(safePrimary),
-  );
+  const harmonized = Blend.harmonize(argbFromHex(safeSubject), argbFromHex(safePrimary));
   return hexFromArgb(harmonized);
 }
 
-/**
- * Computes relative luminance contrast ratio between two #RRGGBB hex colors (WCAG 2.1).
- */
-export function getContrastRatio(hexA: string, hexB: string): number {
-  const lum = (hex: string): number => {
-    const clean = hex.replace('#', '');
-    const r = parseInt(clean.slice(0, 2), 16) / 255;
-    const g = parseInt(clean.slice(2, 4), 16) / 255;
-    const b = parseInt(clean.slice(4, 6), 16) / 255;
-    const lin = (c: number) =>
-      c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-  };
-  const l1 = lum(hexA);
-  const l2 = lum(hexB);
-  const lighter = Math.max(l1, l2);
-  const darker = Math.min(l1, l2);
-  return (lighter + 0.05) / (darker + 0.05);
+export function hexToHsv(hex: string): { h: number; s: number; v: number } {
+  const clean = isValidHexColor(hex) ? hex.slice(1) : '30ABF2';
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  let h = 0;
+  if (d !== 0) {
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h = Math.round(h * 60);
+    if (h < 0) h += 360;
+  }
+  const s = max === 0 ? 0 : Math.round((d / max) * 100);
+  const v = Math.round(max * 100);
+  return { h, s, v };
+}
+
+export function hsvToHex(h: number, s: number, v: number): string {
+  const sN = Math.max(0, Math.min(100, s)) / 100;
+  const vN = Math.max(0, Math.min(100, v)) / 100;
+  const c = vN * sN;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = vN - c;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  if (h < 60) [r, g, b] = [c, x, 0];
+  else if (h < 120) [r, g, b] = [x, c, 0];
+  else if (h < 180) [r, g, b] = [0, c, x];
+  else if (h < 240) [r, g, b] = [0, x, c];
+  else if (h < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  const toHex = (n: number) =>
+    Math.round((n + m) * 255)
+      .toString(16)
+      .padStart(2, '0');
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
 }

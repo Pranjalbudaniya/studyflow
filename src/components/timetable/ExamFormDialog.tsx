@@ -4,6 +4,7 @@ import { MAX_TITLE_LEN } from '../../lib/schemas';
 import { useStore } from '../../store/useStore';
 import type { Exam } from '../../types';
 import { Button } from '../ui/Button';
+import { DateField, TimeField } from '../ui/DateTimeField';
 import { FormDialog } from '../ui/FormDialog';
 import { Select } from '../ui/Select';
 
@@ -102,31 +103,19 @@ export function ExamFormDialog({
       />
 
       <div className="sf-grid-2">
-        <div className="m3-field">
-          <label htmlFor="exm-date" className="m3-field-label">
-            Date
-          </label>
-          <input
-            id="exm-date"
-            type="date"
-            className="m3-input"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            required
-          />
-        </div>
-        <div className="m3-field">
-          <label htmlFor="exm-time" className="m3-field-label">
-            Time (optional)
-          </label>
-          <input
-            id="exm-time"
-            type="time"
-            className="m3-input"
-            value={time}
-            onChange={(e) => setTime(e.target.value)}
-          />
-        </div>
+        <DateField
+          id="exm-date"
+          label="Date"
+          value={date}
+          onChange={setDate}
+        />
+        <TimeField
+          id="exm-time"
+          label="Time (optional)"
+          value={time}
+          optional
+          onChange={setTime}
+        />
       </div>
     </FormDialog>
   );

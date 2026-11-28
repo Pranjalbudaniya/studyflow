@@ -7,6 +7,7 @@ import { useStore } from '../../store/useStore';
 import type { DayIndex, TimetableBlock } from '../../types';
 import { AIActionControl } from '../ai/AIActionControl';
 import { AIPreviewDialog, type PreviewCandidate } from '../ui/AIPreviewDialog';
+import { TimeField } from '../ui/DateTimeField';
 import { useSnackbar } from '../ui/Snackbar';
 
 const PlannerResponseSchema = z.object({
@@ -173,30 +174,18 @@ export function AIPlannerButton() {
         }}
       >
         <div className="sf-grid-2">
-          <div className="m3-field">
-            <label htmlFor="pref-start" className="m3-field-label">
-              Preferred start
-            </label>
-            <input
-              id="pref-start"
-              type="time"
-              className="m3-input"
-              value={preferredStart}
-              onChange={(e) => setPreferredStart(e.target.value)}
-            />
-          </div>
-          <div className="m3-field">
-            <label htmlFor="pref-end" className="m3-field-label">
-              Preferred end
-            </label>
-            <input
-              id="pref-end"
-              type="time"
-              className="m3-input"
-              value={preferredEnd}
-              onChange={(e) => setPreferredEnd(e.target.value)}
-            />
-          </div>
+          <TimeField
+            id="pref-start"
+            label="Preferred start"
+            value={preferredStart}
+            onChange={setPreferredStart}
+          />
+          <TimeField
+            id="pref-end"
+            label="Preferred end"
+            value={preferredEnd}
+            onChange={setPreferredEnd}
+          />
         </div>
       </AIPreviewDialog>
     </>

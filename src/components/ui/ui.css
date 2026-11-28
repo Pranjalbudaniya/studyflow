@@ -1,17 +1,18 @@
-/* Shared M3 UI Component Styles */
+/* Shared M3 Expressive Component Styles */
 
 .m3-card {
   background-color: var(--md-sys-color-surface-container-low);
   color: var(--md-sys-color-on-surface);
-  border-radius: var(--md-sys-shape-corner-large);
+  border-radius: 24px;
   padding: 20px;
-  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
-  transition: background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+  border: none;
+  transition:
+    background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-spring);
 }
 
 .m3-card--filled {
   background-color: var(--md-sys-color-surface-container);
-  border-color: transparent;
 }
 
 .m3-card--outlined {
@@ -24,10 +25,11 @@
 }
 
 .m3-card--interactive:hover {
-  background-color: var(--md-sys-color-surface-container);
+  background-color: var(--md-sys-color-surface-container-high);
+  transform: translateY(-1px);
 }
 
-/* M3 Buttons (48px accessible touch targets on mobile/desktop) */
+/* M3 Expressive Buttons */
 .m3-btn {
   position: relative;
   overflow: hidden;
@@ -36,7 +38,7 @@
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 20px;
+  padding: 0 22px;
   border-radius: var(--md-sys-shape-corner-full);
   border: 1px solid transparent;
   font-size: var(--md-sys-typescale-label-large-size);
@@ -47,8 +49,14 @@
   text-decoration: none;
   transition:
     background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
-    border-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    border-radius var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-spring),
+    transform var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-spring),
     opacity var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+
+.m3-btn:active:not(:disabled) {
+  transform: scale(0.97);
+  border-radius: 14px;
 }
 
 .m3-btn:disabled {
@@ -97,17 +105,29 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 56px;
-  min-width: 56px;
-  padding: 0 18px;
+  min-height: 58px;
+  min-width: 58px;
+  padding: 0 22px;
   border: none;
-  border-radius: var(--md-sys-shape-corner-large);
+  border-radius: 20px;
   background-color: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--md-sys-color-shadow) 22%, transparent);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--md-sys-color-primary) 28%, transparent);
   font-size: var(--md-sys-typescale-label-large-size);
   font-weight: 500;
   cursor: pointer;
+  transition:
+    transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-spring),
+    border-radius var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-spring);
+}
+
+.m3-fab:hover {
+  transform: translateY(-2px);
+  border-radius: 28px;
+}
+
+.m3-fab:active {
+  transform: scale(0.96);
 }
 
 @media (min-width: 600px) {
@@ -154,14 +174,14 @@
   color: var(--md-sys-color-on-secondary-container);
 }
 
-/* Chips */
+/* Chips (M3 Expressive shape morphing) */
 .m3-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: var(--md-sys-shape-corner-small);
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
   border: 1px solid var(--md-sys-color-outline-variant);
   background-color: var(--md-sys-color-surface-container-low);
   color: var(--md-sys-color-on-surface-variant);
@@ -169,12 +189,170 @@
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  transition:
+    background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    border-radius var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-spring),
+    transform var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-spring);
+}
+
+.m3-chip:active {
+  transform: scale(0.96);
 }
 
 .m3-chip.selected {
   background-color: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
   border-color: transparent;
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+/* M3 Expressive Color Dots & Custom Popover */
+.m3-color-dot {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--md-sys-color-outline) 35%, transparent);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-spring),
+    border-radius var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-spring),
+    box-shadow var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+
+.m3-color-dot:hover {
+  transform: scale(1.1);
+}
+
+.m3-color-dot.selected {
+  border-radius: 14px;
+  border: 2.5px solid var(--md-sys-color-on-surface);
+  box-shadow: 0 0 0 3px var(--md-sys-color-surface), 0 0 0 5px var(--md-sys-color-primary);
+}
+
+.m3-color-dot-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--md-sys-color-surface) 88%, transparent);
+  color: var(--md-sys-color-on-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.m3-popover-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 85;
+  width: 280px;
+  max-width: min(300px, 90vw);
+  padding: 14px;
+  border-radius: 20px;
+  background-color: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--md-sys-color-shadow) 24%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* M3 Expressive Slider */
+.m3-slider-track-wrap {
+  position: relative;
+  width: 100%;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.m3-slider-inactive {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-surface-container-highest);
+  overflow: hidden;
+}
+
+.m3-slider-active {
+  height: 100%;
+  background-color: var(--md-sys-color-primary);
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+.m3-slider-stop {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--md-sys-color-primary);
+}
+
+.m3-slider-handle {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 28px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-primary);
+  border: 2px solid var(--md-sys-color-surface);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--md-sys-color-shadow) 24%, transparent);
+  pointer-events: none;
+}
+
+/* M3 Expressive Checkbox */
+.m3-checkbox-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 2px solid var(--md-sys-color-outline);
+  background-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition:
+    background-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
+    transform var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-spring);
+}
+
+.m3-checkbox-btn:active {
+  transform: scale(0.88);
+}
+
+/* Expressive Dashboard Hero */
+.m3-hero-banner {
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+  border-radius: 28px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--md-sys-color-primary-container) 82%, var(--md-sys-color-surface)),
+    color-mix(in srgb, var(--md-sys-color-tertiary-container) 55%, var(--md-sys-color-surface-container))
+  );
+  color: var(--md-sys-color-on-primary-container);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
 /* Outlined Form Fields (M3 4px shape) */

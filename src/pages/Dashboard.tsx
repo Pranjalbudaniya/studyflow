@@ -105,11 +105,36 @@ export default function Dashboard() {
     <div className="sf-stack">
       {isBlankFirstLaunch && <WelcomeCard />}
 
-      <div>
-        <h2 className="t-headline-medium">{getGreeting(nowDate)}</h2>
-        <p className="t-body-medium" style={{ margin: '2px 0 0', color: 'var(--md-sys-color-on-surface-variant)' }}>
-          {format(nowDate, 'EEEE, MMMM d')}
-        </p>
+      <div className="m3-hero-banner">
+        <div>
+          <span
+            className="t-label-medium"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '4px 12px',
+              borderRadius: 'var(--md-sys-shape-corner-full)',
+              backgroundColor: 'color-mix(in srgb, var(--md-sys-color-surface) 72%, transparent)',
+              color: 'var(--md-sys-color-on-surface)',
+              marginBottom: 8,
+            }}
+          >
+            <Icon name="event" size={14} />
+            {format(nowDate, 'EEEE, MMMM d')}
+          </span>
+          <h2 className="t-display-small" style={{ margin: 0, fontWeight: 500 }}>
+            {getGreeting(nowDate)}
+          </h2>
+          <p className="t-body-medium" style={{ margin: '4px 0 0', opacity: 0.88 }}>
+            {sessions.length === 0
+              ? 'Ready when you are — start a focus timer or add your first subject.'
+              : `${formatMinutes(streak.todayMinutes)} studied today · ${streak.currentStreak}d active streak`}
+          </p>
+        </div>
+        <Button icon="play_arrow" onClick={() => navigate('/study')}>
+          Focus session
+        </Button>
       </div>
 
       <div className="sf-grid-4">
@@ -118,25 +143,29 @@ export default function Dashboard() {
           value={sessions.length === 0 ? '—' : formatMinutes(streak.todayMinutes)}
           subtitle={`Goal: ${formatMinutes(settings.dailyGoalMin)}`}
           icon="timer"
-          rightSlot={<ProgressRing valuePct={todayGoalPct} size={52} strokeWidth={5} />}
+          tone="primary"
+          rightSlot={<ProgressRing valuePct={todayGoalPct} size={54} strokeWidth={5} />}
         />
         <StatCard
           label="Current streak"
           value={`${streak.currentStreak}d`}
           subtitle={`Best: ${streak.longestStreak}d`}
           icon="local_fire_department"
+          tone="tertiary"
         />
         <StatCard
           label="Tasks done this week"
           value={taskStats.total === 0 ? '—' : `${taskStats.doneThisWeek}/${taskStats.total}`}
           subtitle={taskStats.overdue > 0 ? `${taskStats.overdue} overdue` : `${taskStats.openCount} open`}
           icon="checklist"
+          tone="secondary"
         />
         <StatCard
           label="Next exam"
           value={nextExam ? (nextExam.daysLeft === 0 ? 'Today!' : `${nextExam.daysLeft}d`) : '—'}
           subtitle={nextExam ? nextExam.exam.title : 'No upcoming exams'}
           icon="event"
+          tone="primary"
         />
       </div>
 

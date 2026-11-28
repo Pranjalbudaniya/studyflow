@@ -5,6 +5,7 @@ import { MAX_NOTE_LEN } from '../../lib/schemas';
 import { useStore } from '../../store/useStore';
 import type { StudySession } from '../../types';
 import { Button } from '../ui/Button';
+import { DateField, TimeField } from '../ui/DateTimeField';
 import { FormDialog } from '../ui/FormDialog';
 import { Select } from '../ui/Select';
 
@@ -128,37 +129,25 @@ export function ManualSessionDialog({
       />
 
       <div className="sf-grid-2">
-        <div className="m3-field">
-          <label htmlFor="man-date" className="m3-field-label">
-            Date
-          </label>
-          <input
+        <div>
+          <DateField
             id="man-date"
-            type="date"
-            className="m3-input"
-            max={today}
+            label="Date"
             value={date}
-            onChange={(e) => setDate(e.target.value)}
-            required
+            maxDate={today}
+            onChange={setDate}
           />
           {isFutureDate && (
             <span className="m3-field-error">Future-dated sessions are not allowed.</span>
           )}
         </div>
 
-        <div className="m3-field">
-          <label htmlFor="man-time" className="m3-field-label">
-            Start time
-          </label>
-          <input
-            id="man-time"
-            type="time"
-            className="m3-input"
-            value={time}
-            onChange={(e) => setTime(e.target.value)}
-            required
-          />
-        </div>
+        <TimeField
+          id="man-time"
+          label="Start time"
+          value={time}
+          onChange={setTime}
+        />
       </div>
 
       <div className="sf-grid-2">

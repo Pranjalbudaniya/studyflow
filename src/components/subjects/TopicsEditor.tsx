@@ -7,6 +7,7 @@ import type { Topic } from '../../types';
 import { AIActionControl } from '../ai/AIActionControl';
 import { AIPreviewDialog, type PreviewCandidate } from '../ui/AIPreviewDialog';
 import { Button } from '../ui/Button';
+import { Checkbox } from '../ui/Checkbox';
 import { Icon } from '../ui/Icon';
 
 const TopicsResponseSchema = z.object({
@@ -139,10 +140,9 @@ export function TopicsEditor({
                   border: '1px solid var(--md-sys-color-outline-variant)',
                 }}
               >
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={topic.done}
-                  aria-label={`Mark ${topic.title} completed`}
+                  ariaLabel={`Mark ${topic.title} completed`}
                   onChange={() =>
                     onChange(
                       topics.map((t) =>
@@ -156,7 +156,6 @@ export function TopicsEditor({
                       ),
                     )
                   }
-                  style={{ width: 18, height: 18, accentColor: 'var(--md-sys-color-primary)' }}
                 />
                 <span
                   className="t-body-medium"

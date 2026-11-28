@@ -7,6 +7,7 @@ import type { Subtask } from '../../types';
 import { AIActionControl } from '../ai/AIActionControl';
 import { AIPreviewDialog, type PreviewCandidate } from '../ui/AIPreviewDialog';
 import { Button } from '../ui/Button';
+import { Checkbox } from '../ui/Checkbox';
 import { Icon } from '../ui/Icon';
 
 const BreakdownSchema = z.object({
@@ -125,10 +126,9 @@ export function SubtaskEditor({
                   border: '1px solid var(--md-sys-color-outline-variant)',
                 }}
               >
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={st.done}
-                  aria-label={`Toggle ${st.title}`}
+                  ariaLabel={`Toggle ${st.title}`}
                   onChange={() =>
                     onChange(
                       subtasks.map((item) =>
@@ -136,7 +136,6 @@ export function SubtaskEditor({
                       ),
                     )
                   }
-                  style={{ width: 18, height: 18, accentColor: 'var(--md-sys-color-primary)' }}
                 />
                 <span
                   className="t-body-medium"

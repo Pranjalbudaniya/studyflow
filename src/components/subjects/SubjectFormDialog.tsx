@@ -4,13 +4,23 @@ import { harmonizeSubjectColor, isValidHexColor } from '../../theme/m3';
 import { useTheme } from '../../theme/ThemeProvider';
 import type { Subject, Topic } from '../../types';
 import { Button } from '../ui/Button';
+import { ColorSwatchPicker } from '../ui/ColorSwatchPicker';
 import { FormDialog } from '../ui/FormDialog';
 import { Icon } from '../ui/Icon';
+import { Slider } from '../ui/Slider';
 import { TopicsEditor } from './TopicsEditor';
 
-export const SUBJECT_COLORS = [
-  '#4F46E5', '#0D9488', '#D97706', '#DB2777', '#16A34A',
-  '#0284C7', '#7C3AED', '#DC2626', '#EA580C', '#059669',
+export const SUBJECT_COLOR_OPTIONS = [
+  { hex: '#4F46E5', name: 'Indigo' },
+  { hex: '#0D9488', name: 'Teal' },
+  { hex: '#D97706', name: 'Amber' },
+  { hex: '#DB2777', name: 'Pink' },
+  { hex: '#16A34A', name: 'Green' },
+  { hex: '#0284C7', name: 'Sky' },
+  { hex: '#7C3AED', name: 'Violet' },
+  { hex: '#DC2626', name: 'Crimson' },
+  { hex: '#EA580C', name: 'Tangerine' },
+  { hex: '#059669', name: 'Emerald' },
 ];
 
 export const SUBJECT_ICONS = [
@@ -37,7 +47,7 @@ export function SubjectFormDialog({
 }: SubjectFormDialogProps) {
   const { colors } = useTheme();
   const [name, setName] = useState('');
-  const [color, setColor] = useState(SUBJECT_COLORS[0]);
+  const [color, setColor] = useState(SUBJECT_COLOR_OPTIONS[0].hex);
   const [icon, setIcon] = useState('book_2');
   const [weeklyGoalHours, setWeeklyGoalHours] = useState(5);
   const [topics, setTopics] = useState<Topic[]>([]);
@@ -52,7 +62,7 @@ export function SubjectFormDialog({
       setTopics(initial.topics.map((t) => ({ ...t })));
     } else {
       setName('');
-      setColor(SUBJECT_COLORS[0]);
+      setColor(SUBJECT_COLOR_OPTIONS[0].hex);
       setIcon('book_2');
       setWeeklyGoalHours(5);
       setTopics([]);
@@ -142,44 +152,13 @@ export function SubjectFormDialog({
 
       <div className="m3-field">
         <span className="m3-field-label">Color (harmonized with theme)</span>
-        <div className="sf-row" style={{ gap: 8 }}>
-          {SUBJECT_COLORS.map((hex) => {
-            const harmonized = harmonizeSubjectColor(hex, colors.primary);
-            const selected = color.toUpperCase() === hex.toUpperCase();
-            return (
-              <button
-                key={hex}
-                type="button"
-                aria-label={`Select color ${hex}`}
-                onClick={() => setColor(hex)}
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: '50%',
-                  backgroundColor: harmonized,
-                  border: selected ? '3px solid var(--md-sys-color-on-surface)' : '2px solid transparent',
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#fff',
-                }}
-              >
-                {selected && <Icon name="check" size={16} />}
-              </button>
-            );
-          })}
-          <label className="t-label-medium" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
-            <input
-              type="color"
-              value={color}
-              aria-label="Custom subject color"
-              onChange={(e) => setColor(e.target.value)}
-              style={{ width: 34, height: 34, border: 'none', background: 'none', padding: 0 }}
-            />
-            Custom
-          </label>
-        </div>
+        <ColorSwatchPicker
+          value={color}
+          presets={SUBJECT_COLOR_OPTIONS}
+          harmonize={(hex) => harmonizeSubjectColor(hex, colors.primary)}
+          onChange={setColor}
+          ariaLabel="Subject color"
+        />
       </div>
 
       <div className="m3-field">
@@ -196,7 +175,7 @@ export function SubjectFormDialog({
                 className="m3-interactive"
                 style={{
                   height: 42,
-                  borderRadius: 'var(--md-sys-shape-corner-small)',
+                  borderRadius: selected ? '14px' : 'var(--md-sys-shape-corner-small)',
                   border: selected ? `2px solid ${previewColor}` : '1px solid var(--md-sys-color-outline-variant)',
                   backgroundColor: selected
                     ? `color-mix(in srgb, ${previewColor} 18%, transparent)`
@@ -215,26 +194,16 @@ export function SubjectFormDialog({
         </div>
       </div>
 
-      <div className="m3-field">
-        <div className="sf-row" style={{ justifyContent: 'space-between' }}>
-          <label htmlFor="sub-goal" className="m3-field-label">
-            Weekly study goal
-          </label>
-          <span className="t-title-small" style={{ color: 'var(--md-sys-color-primary)' }}>
-            {weeklyGoalHours}h / week
-          </span>
-        </div>
-        <input
-          id="sub-goal"
-          type="range"
-          min={0}
-          max={40}
-          step={0.5}
-          value={weeklyGoalHours}
-          onChange={(e) => setWeeklyGoalHours(Number(e.target.value))}
-          style={{ width: '100%', accentColor: 'var(--md-sys-color-primary)' }}
-        />
-      </div>
+      <Slider
+        id="sub-goal"
+        label="Weekly study goal"
+        valueText={`${weeklyGoalHours}h / week`}
+        value={weeklyGoalHours}
+        min={0}
+        max={40}
+        step={0.5}
+        onChange={setWeeklyGoalHours}
+      />
 
       <TopicsEditor subjectName={trimmedName} topics={topics} onChange={setTopics} />
     </FormDialog>

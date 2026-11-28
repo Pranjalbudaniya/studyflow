@@ -1,5 +1,6 @@
 import React from 'react';
 import { Button } from './Button';
+import { Checkbox } from './Checkbox';
 import { FormDialog } from './FormDialog';
 
 export interface PreviewCandidate {
@@ -68,8 +69,9 @@ export function AIPreviewDialog({
         {items.map((item) => {
           const checked = selectedIds.has(item.id);
           return (
-            <label
+            <div
               key={item.id}
+              onClick={() => onToggle(item.id)}
               style={{
                 display: 'flex',
                 alignItems: 'flex-start',
@@ -83,11 +85,10 @@ export function AIPreviewDialog({
                 cursor: 'pointer',
               }}
             >
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={checked}
                 onChange={() => onToggle(item.id)}
-                style={{ width: 18, height: 18, marginTop: 2, accentColor: 'var(--md-sys-color-primary)' }}
+                ariaLabel={`Select ${item.label}`}
               />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="sf-row" style={{ gap: 8 }}>
@@ -118,7 +119,7 @@ export function AIPreviewDialog({
                   </div>
                 )}
               </div>
-            </label>
+            </div>
           );
         })}
       </div>

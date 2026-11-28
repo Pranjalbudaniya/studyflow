@@ -1,5 +1,6 @@
 import { formatShortDate, todayKey } from '../../lib/dates';
 import type { Subject, Task } from '../../types';
+import { Checkbox } from '../ui/Checkbox';
 import { Icon } from '../ui/Icon';
 import { SubjectChip } from '../ui/SubjectChip';
 
@@ -188,29 +189,29 @@ export function TaskCardItem({
       {task.subtasks.length > 0 && (
         <div className="sf-stack" style={{ gap: 4, paddingLeft: 10 }}>
           {task.subtasks.map((st) => (
-            <label
+            <div
               key={st.id}
+              onClick={() => onToggleSubtask(task, st.id)}
               className="t-body-small"
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 cursor: 'pointer',
                 color: st.done
                   ? 'var(--md-sys-color-on-surface-variant)'
                   : 'var(--md-sys-color-on-surface)',
               }}
             >
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={st.done}
                 onChange={() => onToggleSubtask(task, st.id)}
-                style={{ width: 15, height: 15, accentColor: 'var(--md-sys-color-primary)' }}
+                ariaLabel={`Toggle subtask ${st.title}`}
               />
               <span style={{ textDecoration: st.done ? 'line-through' : 'none' }}>
                 {st.title}
               </span>
-            </label>
+            </div>
           ))}
         </div>
       )}

@@ -525,3 +525,61 @@ export function getInsights(
 
   return insights.slice(0, 3);
 }
+
+export function getGoalsVsActual4Weeks(
+  subjects: Subject[],
+  sessions: StudySession[],
+) {
+  const cutoffKey = format(subDays(startOfDay(new Date()), 27), 'yyyy-MM-dd');
+  const studiedBySub = new Map<string, number>();
+  for (const s of sessions) {
+    const dk = toLocalDateKey(s.start);
+    if (dk < cutoffKey) continue;
+    studiedBySub.set(s.subjectId, (studiedBySub.get(s.subjectId) ?? 0) + s.durationMin);
+  }
+  return subjects.slice(0, 8).map((sub) => ({
+    name: sub.name.length > 14 ? `${sub.name.slice(0, 13)}…` : sub.name,
+    goalHours: Number(((sub.weeklyGoalMin * 4) / 60).toFixed(1)),
+    actualHours: Number(((studiedBySub.get(sub.id) ?? 0) / 60).toFixed(1)),
+  }));
+}
+
+export function getSubjectMonthHours(
+  subjects: Subject[],
+  sessions: StudySession[],
+) {
+  const now = new Date();
+  const monthPrefix = format(now, 'yyyy-MM');
+  const studied = new Map<string, number>();
+  const daysThisMonth = new Set<string>();
+
+  for (const s of sessions) {
+    const dk = toLocalDateKey(s.start);
+    if (!dk.startsWith(monthPrefix)) continue;
+    daysThisMonth.add(dk);
+    studied.set(s.subjectId, (studied.get(s.subjectId) ?? 0) + s.durationMin);
+  }
+
+  return {
+    daysStudiedThisMonth: daysThisMonth.size,
+    daysElapsedInMonth: now.getDate(),
+    rows: subjects.slice(0, 8).map((sub) => ({
+      subject: sub.name.length > 14 ? `${sub.name.slice(0, 13)}…` : sub.name,
+      hours: Number(((studied.get(sub.id) ?? 0) / 60).toFixed(1)),
+    })),
+  };
+}
+
+export function getTwoHourBuckets(sessions: StudySession[]) {
+  const hourly = getMinutesByHour(sessions);
+  const buckets = [];
+  for (let h = 0; h < 24; h += 2) {
+    const totalMin = hourly[h].minutes + hourly[h + 1].minutes;
+    buckets.push({
+      label: `${String(h).padStart(2, '0')}h`,
+      hours: Number((totalMin / 60).toFixed(1)),
+    });
+  }
+  return buckets;
+}
+

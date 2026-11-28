@@ -36,6 +36,7 @@ export function Donut({
             outerRadius="86%"
             paddingAngle={nonZero.length > 1 ? 2 : 0}
             stroke="none"
+            isAnimationActive={false}
           >
             {nonZero.map((entry, idx) => (
               <Cell key={`${entry.name}_${idx}`} fill={entry.color} />

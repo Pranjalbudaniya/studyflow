@@ -67,6 +67,7 @@ export function StackedBar({
             fill={s.color}
             radius={idx === series.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0]}
             maxBarSize={36}
+            isAnimationActive={false}
           />
         ))}
       </BarChart>

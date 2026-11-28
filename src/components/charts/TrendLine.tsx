@@ -72,6 +72,7 @@ export function TrendLine({
           fill={`url(#grad_${yKey})`}
           dot={{ r: 4, fill: stroke, strokeWidth: 0 }}
           activeDot={{ r: 6 }}
+          isAnimationActive={false}
         />
       </AreaChart>
     </ResponsiveContainer>

@@ -82,6 +82,8 @@ export default function Tasks() {
     });
 
     return list.sort((a, b) => {
+      if (a.status === 'done' && b.status !== 'done') return 1;
+      if (a.status !== 'done' && b.status === 'done') return -1;
       if (sortBy === 'priority') {
         return PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
       }

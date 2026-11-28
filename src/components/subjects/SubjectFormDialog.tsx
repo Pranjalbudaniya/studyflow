@@ -1,12 +1,20 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { z } from 'zod';
+import { generate } from '../../lib/ai';
 import { createId } from '../../lib/id';
 import { MAX_TITLE_LEN } from '../../lib/schemas';
 import { harmonizeSubjectColor, isValidHexColor } from '../../theme/m3';
 import { useTheme } from '../../theme/ThemeProvider';
 import type { Subject, Topic } from '../../types';
+import { AIActionControl } from '../ai/AIActionControl';
+import { AIPreviewDialog, type PreviewCandidate } from '../ui/AIPreviewDialog';
 import { Button } from '../ui/Button';
 import { FormDialog } from '../ui/FormDialog';
 import { Icon } from '../ui/Icon';
+
+const TopicsResponseSchema = z.object({
+  topics: z.array(z.string().trim().min(1).max(200)).min(1).max(15),
+});
 
 export const SUBJECT_COLORS = [
   '#4F46E5',
@@ -70,6 +78,13 @@ export function SubjectFormDialog({
   const [weeklyGoalHours, setWeeklyGoalHours] = useState(5);
   const [topics, setTopics] = useState<Topic[]>([]);
   const [newTopicTitle, setNewTopicTitle] = useState('');
+  const [syllabusHint, setSyllabusHint] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiCandidates, setAiCandidates] = useState<PreviewCandidate[]>([]);
+  const [aiSelected, setAiSelected] = useState<Set<string>>(new Set());
+  const [aiPreviewOpen, setAiPreviewOpen] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -123,6 +138,42 @@ export function SubjectFormDialog({
     setNewTopicTitle('');
   };
 
+  const handleGenerateTopics = async () => {
+    if (!trimmedName) {
+      setAiError('Enter a subject name first.');
+      return;
+    }
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    setAiLoading(true);
+    setAiError(null);
+    try {
+      const res = await generate({
+        system:
+          'Generate 5-10 concise syllabus topic titles for this student course.',
+        prompt: JSON.stringify({
+          subject: trimmedName,
+          syllabusText: syllabusHint.trim().slice(0, 1200) || null,
+          existingTopics: topics.map((t) => t.title).slice(0, 15),
+        }),
+        schema: TopicsResponseSchema,
+        signal: ctrl.signal,
+      });
+      const items = res.topics.map((t) => ({
+        id: createId('ait'),
+        label: t,
+      }));
+      setAiCandidates(items);
+      setAiSelected(new Set(items.map((i) => i.id)));
+      setAiPreviewOpen(true);
+    } catch (err) {
+      setAiError(err instanceof Error ? err.message : 'Failed to generate topics.');
+    } finally {
+      setAiLoading(false);
+      abortRef.current = null;
+    }
+  };
+
   const moveTopic = (index: number, delta: -1 | 1) => {
     const nextIdx = index + delta;
     if (nextIdx < 0 || nextIdx >= topics.length) return;
@@ -150,6 +201,7 @@ export function SubjectFormDialog({
   const previewColor = harmonizeSubjectColor(color, colors.primary);
 
   return (
+    <>
     <FormDialog
       open={open}
       title={initial ? 'Edit subject' : 'Add subject'}
@@ -307,7 +359,26 @@ export function SubjectFormDialog({
       </div>
 
       <div className="m3-field">
-        <span className="m3-field-label">Syllabus topics ({topics.length})</span>
+        <div className="sf-row" style={{ justifyContent: 'space-between' }}>
+          <span className="m3-field-label">Syllabus topics ({topics.length})</span>
+          <AIActionControl
+            label="Generate topics"
+            loading={aiLoading}
+            error={aiError}
+            disabled={!trimmedName}
+            onRun={handleGenerateTopics}
+            onCancel={() => abortRef.current?.abort()}
+            onClearError={() => setAiError(null)}
+          />
+        </div>
+        <textarea
+          className="m3-textarea"
+          style={{ minHeight: 54 }}
+          maxLength={1200}
+          placeholder="Optional: paste syllabus notes or textbook outline for AI topic generation..."
+          value={syllabusHint}
+          onChange={(e) => setSyllabusHint(e.target.value)}
+        />
         <div className="sf-row" style={{ flexWrap: 'nowrap' }}>
           <input
             type="text"
@@ -413,5 +484,29 @@ export function SubjectFormDialog({
         )}
       </div>
     </FormDialog>
+
+    <AIPreviewDialog
+      open={aiPreviewOpen}
+      title="Suggested syllabus topics"
+      subtitle="Tick the topics you want to add to this subject."
+      items={aiCandidates}
+      selectedIds={aiSelected}
+      onToggle={(id) =>
+        setAiSelected((prev) => {
+          const next = new Set(prev);
+          if (next.has(id)) next.delete(id);
+          else next.add(id);
+          return next;
+        })
+      }
+      onClose={() => setAiPreviewOpen(false)}
+      onConfirm={() => {
+        const picked = aiCandidates
+          .filter((c) => aiSelected.has(c.id))
+          .map((c) => ({ id: createId('top'), title: c.label, done: false }));
+        setTopics((prev) => [...prev, ...picked]);
+      }}
+    />
+  </>
   );
 }

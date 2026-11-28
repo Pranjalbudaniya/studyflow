@@ -4,6 +4,7 @@ import { ChartCard } from '../components/charts/ChartCard';
 import { GroupedBar } from '../components/charts/GroupedBar';
 import { RadarCmp } from '../components/charts/RadarCmp';
 import { StackedBar } from '../components/charts/StackedBar';
+import { ProgressCoachCard } from '../components/progress/ProgressCoachCard';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -154,6 +155,8 @@ export default function Progress() {
               </div>
             </div>
           </Card>
+
+          <ProgressCoachCard />
 
           <div className="sf-grid-2">
             <ChartCard

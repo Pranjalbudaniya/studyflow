@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChartCard } from '../components/charts/ChartCard';
 import { Donut } from '../components/charts/Donut';
 import { StackedBar } from '../components/charts/StackedBar';
+import { AIPlannerButton } from '../components/timetable/AIPlannerButton';
 import { BlockFormDialog } from '../components/timetable/BlockFormDialog';
 import { ExamFormDialog } from '../components/timetable/ExamFormDialog';
 import { WeeklyGrid } from '../components/timetable/WeeklyGrid';
@@ -153,9 +154,12 @@ export default function Timetable() {
 
         <div className="sf-row" style={{ gap: 8 }}>
           {tab === 'schedule' ? (
-            <Button icon="add" onClick={() => openNewBlock(isMobile ? mobileDay : getDayIndexMon0())}>
-              Add block
-            </Button>
+            <>
+              <AIPlannerButton />
+              <Button icon="add" onClick={() => openNewBlock(isMobile ? mobileDay : getDayIndexMon0())}>
+                Add block
+              </Button>
+            </>
           ) : (
             <Button
               icon="add"
